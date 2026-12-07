@@ -23,7 +23,6 @@ import NotificationsPage from './pages/NotificationsPage';
 import FavoritesPage from './pages/FavoritesPage';
 
 import AuthPageTransition from './components/auth/AuthPageTransition';
-import MobileChrome from './components/catalog/MobileChrome';
 import { useNotificationStore } from './store/notificationStore';
 import { useApp } from './store';
 import { useAdminStore } from './store/adminStore';
@@ -161,16 +160,11 @@ function StudentGuard() {
 
 /* ============================================
    ✅ STUDENT SHELL
-   Mobile top bar + bottom nav sa LAHAT ng student page.
-   Desktop: MobileChrome returns null. Hindi lalabas sa admin / org / auth.
+   ✅ BINAGO: Tinanggal ang <MobileChrome /> dito.
+   Nasa loob na ito ng SiteLayout.tsx para hindi mag-doble ang search bar.
 ============================================ */
 function StudentShell() {
-  return (
-    <>
-      <MobileChrome />
-      <Outlet />
-    </>
-  );
+  return <Outlet />;
 }
 
 /* ============================================

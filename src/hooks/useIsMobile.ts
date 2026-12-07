@@ -1,20 +1,44 @@
 // src/hooks/useIsMobile.ts
 // ⚠️ I-match ang 768 sa breakpoint ng .mobile-only / .desktop-only sa responsive.css
+//
+// Single source of truth for "am I on a phone?" across DashboardPage,
+// OrderDetailsPage, MobileChrome, and any other component.
+//
+// Exports BOTH named + default so every import style works:
+//   import { useIsMobile } from '../hooks/useIsMobile';
+//   import useIsMobile  from '../hooks/useIsMobile';
+//   import { useIsMobile, MOBILE_QUERY } from '../hooks/useIsMobile';
+
 import { useEffect, useState } from 'react';
 
-const QUERY = '(max-width: 768px)';
+export const MOBILE_QUERY = '(max-width: 768px)';
 
-export default function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia(QUERY).matches,
+export function useIsMobile(query: string = MOBILE_QUERY): boolean {
+  const [matches, setMatches] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(query).matches
+      : false,
   );
 
   useEffect(() => {
-    const mql = window.matchMedia(QUERY);
-    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return;
+    }
+
+    const mql = window.matchMedia(query);
+    const onChange = (e: MediaQueryListEvent) => setMatches(e.matches);
+
+    // Sync immediately in case `query` changed since first render.
+    setMatches(mql.matches);
+
     mql.addEventListener('change', onChange);
     return () => mql.removeEventListener('change', onChange);
-  }, []);
+  }, [query]);
 
-  return isMobile;
+  return matches;
 }
+
+export default useIsMobile;
