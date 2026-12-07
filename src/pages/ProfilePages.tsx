@@ -32,6 +32,8 @@ import {
 import { useApp } from '../store';
 import { useToast } from '../toast';
 import ProfilePicture from '../components/ProfilePicture';
+import MobileProfileHub from '../components/catalog/MobileProfileHub';
+import useIsMobile from '../hooks/useIsMobile';
 import {
   uploadAvatar,
   uploadCover,
@@ -66,10 +68,24 @@ const sideNavItems = [
   { to: '/settings', label: 'Settings', icon: Shield },
 ];
 
+/* 🔒 Maliit na helper — iisang markup para sa lahat ng locked label */
+function LockedTag() {
+  return (
+    <span
+      className="profile-form-lock"
+      title="Managed by your registration record"
+    >
+      <LockIcon className="react-icon" aria-hidden="true" />
+      <span>Locked</span>
+    </span>
+  );
+}
+
 export default function ProfilePage() {
   const { session, updateProfilePicture } = useApp();
   const navigate = useNavigate();
   const toast = useToast();
+  const isMobile = useIsMobile();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -217,6 +233,34 @@ export default function ProfilePage() {
     { label: 'Account Active', met: true },
   ];
   const allVerified = statusChecks.every((check) => check.met);
+
+  /* ✅ MOBILE ONLY — Shopee-style "Me" page. Desktop UI sa baba, walang binago. */
+  if (isMobile) {
+    return (
+      <MobileProfileHub
+        userId={session.id}
+        name={displayName}
+        role={session.role}
+        organization={organization}
+        username={username}
+        profilePicture={profilePicture}
+        isUploading={isUploading}
+        onChangePhoto={handleProfilePictureUpload}
+        statusChecks={statusChecks}
+        details={[
+          { label: 'Student ID', value: idNumber },
+          { label: 'Email', value: email },
+          {
+            label: 'Course / Strand',
+            value: courseStrand ? getCourseLabel(courseStrand) : '',
+          },
+          { label: 'Year Level', value: yearLevel },
+          { label: 'Date of Birth', value: dob },
+          { label: 'Phone', value: phone },
+        ]}
+      />
+    );
+  }
 
   const quickActions = [
     {
@@ -457,22 +501,10 @@ export default function ProfilePage() {
                           <div className="profile-form-group">
                             <label className="profile-form-label">
                               <span>Full Name</span>
-                              <span
-                                className="profile-form-lock"
-                                title="Managed by your registration record"
-                              >
-                                <LockIcon
-                                  className="react-icon"
-                                  aria-hidden="true"
-                                />
-                                <span>Locked</span>
-                              </span>
+                              <LockedTag />
                             </label>
                             <div className="profile-form-field profile-form-field--locked">
-                              <User
-                                className="react-icon"
-                                aria-hidden="true"
-                              />
+                              <User className="react-icon" aria-hidden="true" />
                               <span>{displayName}</span>
                             </div>
                           </div>
@@ -481,22 +513,10 @@ export default function ProfilePage() {
                           <div className="profile-form-group">
                             <label className="profile-form-label">
                               <span>Student ID</span>
-                              <span
-                                className="profile-form-lock"
-                                title="Managed by your registration record"
-                              >
-                                <LockIcon
-                                  className="react-icon"
-                                  aria-hidden="true"
-                                />
-                                <span>Locked</span>
-                              </span>
+                              <LockedTag />
                             </label>
                             <div className="profile-form-field profile-form-field--locked">
-                              <Hash
-                                className="react-icon"
-                                aria-hidden="true"
-                              />
+                              <Hash className="react-icon" aria-hidden="true" />
                               <span>{idNumber || 'N/A'}</span>
                             </div>
                           </div>
@@ -551,16 +571,7 @@ export default function ProfilePage() {
                           <div className="profile-form-group">
                             <label className="profile-form-label">
                               <span>School Year</span>
-                              <span
-                                className="profile-form-lock"
-                                title="Managed by your registration record"
-                              >
-                                <LockIcon
-                                  className="react-icon"
-                                  aria-hidden="true"
-                                />
-                                <span>Locked</span>
-                              </span>
+                              <LockedTag />
                             </label>
                             <div className="profile-form-field profile-form-field--locked">
                               <CalendarRange
@@ -575,22 +586,10 @@ export default function ProfilePage() {
                           <div className="profile-form-group">
                             <label className="profile-form-label">
                               <span>Email Address</span>
-                              <span
-                                className="profile-form-lock"
-                                title="Managed by your registration record"
-                              >
-                                <LockIcon
-                                  className="react-icon"
-                                  aria-hidden="true"
-                                />
-                                <span>Locked</span>
-                              </span>
+                              <LockedTag />
                             </label>
                             <div className="profile-form-field profile-form-field--locked">
-                              <Mail
-                                className="react-icon"
-                                aria-hidden="true"
-                              />
+                              <Mail className="react-icon" aria-hidden="true" />
                               <span>{email}</span>
                             </div>
                           </div>
@@ -601,10 +600,7 @@ export default function ProfilePage() {
                               <span>Phone Number</span>
                             </label>
                             <div className="profile-form-field">
-                              <Phone
-                                className="react-icon"
-                                aria-hidden="true"
-                              />
+                              <Phone className="react-icon" aria-hidden="true" />
                               <span>{phone || 'N/A'}</span>
                             </div>
                           </div>
@@ -709,22 +705,10 @@ export default function ProfilePage() {
                       <div className="profile-form-group">
                         <label className="profile-form-label">
                           <span>Campus</span>
-                          <span
-                            className="profile-form-lock"
-                            title="Managed by your registration record"
-                          >
-                            <LockIcon
-                              className="react-icon"
-                              aria-hidden="true"
-                            />
-                            <span>Locked</span>
-                          </span>
+                          <LockedTag />
                         </label>
                         <div className="profile-form-field profile-form-field--locked">
-                          <Building2
-                            className="react-icon"
-                            aria-hidden="true"
-                          />
+                          <Building2 className="react-icon" aria-hidden="true" />
                           <span>{campus || 'N/A'}</span>
                         </div>
                       </div>
@@ -733,16 +717,7 @@ export default function ProfilePage() {
                       <div className="profile-form-group">
                         <label className="profile-form-label">
                           <span>Program</span>
-                          <span
-                            className="profile-form-lock"
-                            title="Managed by your registration record"
-                          >
-                            <LockIcon
-                              className="react-icon"
-                              aria-hidden="true"
-                            />
-                            <span>Locked</span>
-                          </span>
+                          <LockedTag />
                         </label>
                         <div className="profile-form-field profile-form-field--locked">
                           <GraduationCap
@@ -762,22 +737,10 @@ export default function ProfilePage() {
                       <div className="profile-form-group">
                         <label className="profile-form-label">
                           <span>Year Level</span>
-                          <span
-                            className="profile-form-lock"
-                            title="Managed by your registration record"
-                          >
-                            <LockIcon
-                              className="react-icon"
-                              aria-hidden="true"
-                            />
-                            <span>Locked</span>
-                          </span>
+                          <LockedTag />
                         </label>
                         <div className="profile-form-field profile-form-field--locked">
-                          <Calendar
-                            className="react-icon"
-                            aria-hidden="true"
-                          />
+                          <Calendar className="react-icon" aria-hidden="true" />
                           <span>{yearLevel || 'N/A'}</span>
                         </div>
                       </div>
@@ -786,16 +749,7 @@ export default function ProfilePage() {
                       <div className="profile-form-group">
                         <label className="profile-form-label">
                           <span>School Year</span>
-                          <span
-                            className="profile-form-lock"
-                            title="Managed by your registration record"
-                          >
-                            <LockIcon
-                              className="react-icon"
-                              aria-hidden="true"
-                            />
-                            <span>Locked</span>
-                          </span>
+                          <LockedTag />
                         </label>
                         <div className="profile-form-field profile-form-field--locked">
                           <CalendarRange
@@ -810,22 +764,10 @@ export default function ProfilePage() {
                       <div className="profile-form-group">
                         <label className="profile-form-label">
                           <span>Academic Adviser</span>
-                          <span
-                            className="profile-form-lock"
-                            title="Managed by your registration record"
-                          >
-                            <LockIcon
-                              className="react-icon"
-                              aria-hidden="true"
-                            />
-                            <span>Locked</span>
-                          </span>
+                          <LockedTag />
                         </label>
                         <div className="profile-form-field profile-form-field--locked">
-                          <User
-                            className="react-icon"
-                            aria-hidden="true"
-                          />
+                          <User className="react-icon" aria-hidden="true" />
                           <span>{adviser || 'N/A'}</span>
                         </div>
                       </div>

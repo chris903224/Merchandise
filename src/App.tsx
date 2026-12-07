@@ -23,6 +23,7 @@ import NotificationsPage from './pages/NotificationsPage';
 import FavoritesPage from './pages/FavoritesPage';
 
 import AuthPageTransition from './components/auth/AuthPageTransition';
+import MobileChrome from './components/catalog/MobileChrome';
 import { useNotificationStore } from './store/notificationStore';
 import { useApp } from './store';
 import { useAdminStore } from './store/adminStore';
@@ -156,6 +157,20 @@ function StudentGuard() {
   }
 
   return <Navigate to="/login" replace />;
+}
+
+/* ============================================
+   ✅ STUDENT SHELL
+   Mobile top bar + bottom nav sa LAHAT ng student page.
+   Desktop: MobileChrome returns null. Hindi lalabas sa admin / org / auth.
+============================================ */
+function StudentShell() {
+  return (
+    <>
+      <MobileChrome />
+      <Outlet />
+    </>
+  );
 }
 
 /* ============================================
@@ -356,22 +371,24 @@ export default function App() {
         </Route>
 
         <Route element={<StudentGuard />}>
-          <Route element={<SiteLayout />}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/catalog" element={<CatalogPage />} />
-            <Route path="/products/:id" element={<ProductPage />} />
-            <Route path="/cart" element={<CartPage />} />
-            <Route path="/checkout" element={<CheckoutPage />} />
-            <Route path="/checkout/success" element={<CheckoutSuccessPage />} />
-            <Route path="/checkout/cancel" element={<CheckoutCancelPage />} />
-            <Route path="/verify-email" element={<VerifyEmailPage />} />
-            <Route path="/confirmation" element={<ConfirmationPage />} />
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/orders/:id" element={<OrderDetailsPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/settings" element={<SettingsPage />} />
-            <Route path="/notifications" element={<NotificationsPage />} />
-            <Route path="/favorites" element={<FavoritesPage />} />
+          <Route element={<StudentShell />}>
+            <Route element={<SiteLayout />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/catalog" element={<CatalogPage />} />
+              <Route path="/products/:id" element={<ProductPage />} />
+              <Route path="/cart" element={<CartPage />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/checkout/success" element={<CheckoutSuccessPage />} />
+              <Route path="/checkout/cancel" element={<CheckoutCancelPage />} />
+              <Route path="/verify-email" element={<VerifyEmailPage />} />
+              <Route path="/confirmation" element={<ConfirmationPage />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/orders/:id" element={<OrderDetailsPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
+              <Route path="/favorites" element={<FavoritesPage />} />
+            </Route>
           </Route>
         </Route>
 
