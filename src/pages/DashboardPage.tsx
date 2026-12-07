@@ -38,6 +38,8 @@ markNotificationAsRead,
 import ProductImage from '../components/ProductImage';
 import type { Order, Product } from '../types';
 import type { Notification } from '../types/notification';
+import MobileOrders from '../components/catalog/MobileOrders';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 type StatusFilter =
 | 'ALL'
@@ -171,7 +173,7 @@ return (
 );
 }
 
-export default function DashboardPage() {
+function DashboardDesktop() {
 const navigate = useNavigate();
 const toast = useToast();
 
@@ -673,4 +675,14 @@ return (
     </div>
   </div>
 );
+}
+
+/* ============================================================
+   RESPONSIVE ENTRY
+   Phone  → MobileOrders  (src/components/catalog)
+   Others → original desktop dashboard (DashboardDesktop above)
+============================================================ */
+export default function DashboardPage() {
+  const isMobile = useIsMobile();
+  return isMobile ? <MobileOrders /> : <DashboardDesktop />;
 }

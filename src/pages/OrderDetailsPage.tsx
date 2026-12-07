@@ -57,6 +57,8 @@ import {
 } from '../services/orders';
 import { fetchProducts } from '../services/products';
 import type { Order, Product } from '../types';
+import MobileOrderDetails from '../components/catalog/MobileOrderDetails';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 /* ============================================
   SIDE NAV ITEMS
@@ -256,7 +258,7 @@ async function generateReceiptPdf(data: ReceiptData): Promise<void> {
 /* ============================================
   ORDER DETAILS PAGE
 ============================================ */
-export default function OrderDetailsPage() {
+function OrderDetailsDesktop() {
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
@@ -1274,4 +1276,14 @@ export default function OrderDetailsPage() {
       )}
     </div>
   );
+}
+
+/* ============================================
+  RESPONSIVE ENTRY
+  Phone  → MobileOrderDetails (src/components/catalog)
+  Others → original desktop page (OrderDetailsDesktop above)
+============================================ */
+export default function OrderDetailsPage() {
+  const isMobile = useIsMobile();
+  return isMobile ? <MobileOrderDetails /> : <OrderDetailsDesktop />;
 }
