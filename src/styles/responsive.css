@@ -5318,3 +5318,484 @@
   .mo-actionbar .mo-btn { padding: 0 0.8rem; font-size: 0.85rem; }
   .mo-gate__info { grid-template-columns: 1fr; }
 }
+/* src/pages/NotificationsPage.mobile.css
+ *
+ * Phone layout for /notifications. Additive: import AFTER NotificationsPage.css.
+ * Everything below ≤767px only — desktop and tablet are untouched.
+ *
+ * Assumptions to confirm against your project (all are single-value tweaks):
+ *   • MobileChrome (top bar + bottom nav) is active at ≤767px. If your mobile
+ *     breakpoint differs, change the two `767px` values below.
+ *   • --m-bottomnav-h is the bottom nav height. The fallback (72px) is used if
+ *     the variable is not defined.
+ *   • Colour tokens fall back to neutral values if a token name differs.
+ */
+
+/* The phone header exists in the DOM at every width; only show it on phones. */
+.notifications-mobile-header {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* ------------------------------------------------------------
+   * 1. Chrome: MobileChrome already provides navigation on phones,
+   *    so the desktop sidebar, hover zone, hamburger and hero go away.
+   * ------------------------------------------------------------ */
+  .notifications-shell .notifications-sidebar,
+  .notifications-shell .notifications-hover-zone,
+  .notifications-shell .notifications-backdrop,
+  .notifications-shell .notifications-mobile-menu,
+  .notifications-shell .notifications-back,
+  .notifications-shell .notifications-hero {
+    display: none;
+  }
+
+  .notifications-shell {
+    display: block;
+    min-height: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .notifications-shell .notifications-main {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Page scrolls on the body; leave room for the bottom nav + home indicator. */
+  .notifications-shell .notifications-scroll {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    overflow: visible;
+    padding: 0 16px calc(var(--m-bottomnav-h, 72px) + env(safe-area-inset-bottom, 0px) + 24px);
+  }
+
+  /* ------------------------------------------------------------
+   * 2. Phone header: back · title · unread count
+   * ------------------------------------------------------------ */
+  .notifications-mobile-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0 4px;
+    margin-left: -8px; /* optically align the back arrow with the 16px gutter */
+  }
+
+  .notifications-mobile-header__back {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--color-text, currentColor);
+    cursor: pointer;
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .notifications-mobile-header__back .react-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .notifications-mobile-header__back:active {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  .notifications-mobile-header__title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--color-text, currentColor);
+    text-wrap: balance;
+  }
+
+  .notifications-mobile-header__count {
+    flex: none;
+    padding: 4px 10px;
+    margin-right: 8px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-brand, #b91c1c);
+    background: color-mix(in srgb, var(--color-brand, #b91c1c) 12%, transparent);
+  }
+
+  /* ------------------------------------------------------------
+   * 3. Toolbar: segmented filter + two equal action buttons
+   * ------------------------------------------------------------ */
+  .notifications-shell .notifications-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin: 8px 0 16px;
+    padding: 0;
+  }
+
+  .notifications-shell .notifications-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+    padding: 4px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--color-text, #111) 7%, transparent);
+    overflow: visible;
+  }
+
+  .notifications-shell .notifications-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-text-muted, #6b7280);
+    cursor: pointer;
+    transition:
+      background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .notifications-shell .notifications-tab.is-active {
+    background: var(--color-surface, #fff);
+    color: var(--color-text, #111);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  }
+
+  .notifications-shell .notifications-tab__count {
+    min-width: 20px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  .notifications-shell .notifications-actions {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .notifications-shell .notifications-btn {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .notifications-shell .notifications-btn .react-icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+
+  .notifications-shell .notifications-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* ------------------------------------------------------------
+   * 4. Cards: [media | body] then a full-width action row
+   * ------------------------------------------------------------ */
+  .notifications-shell .notifications-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .notifications-shell .notification-card {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    grid-template-areas:
+      'media body'
+      'actions actions';
+    column-gap: 12px;
+    row-gap: 8px;
+    align-items: start;
+    padding: 12px 12px 8px;
+    border: 1px solid var(--color-border, rgb(0 0 0 / 0.1));
+    border-radius: 16px;
+    background: var(--color-surface, #fff);
+    box-shadow: none;
+    overflow: hidden;
+  }
+
+  /* Unread = tinted surface + full tinted border (no one-sided accent bar). */
+  .notifications-shell .notification-card--unread {
+    border: 1px solid color-mix(in srgb, var(--color-brand, #b91c1c) 35%, transparent);
+    background: color-mix(in srgb, var(--color-brand, #b91c1c) 6%, var(--color-surface, #fff));
+    box-shadow: none;
+  }
+
+  .notifications-shell .notification-card__media {
+    grid-area: media;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .notifications-shell .notification-card__image,
+  .notifications-shell .notification-card__media img {
+    display: block;
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+  }
+
+  .notifications-shell .notification-card__emoji {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-text, #111) 7%, transparent);
+    color: var(--color-text-muted, #6b7280);
+  }
+
+  .notifications-shell .notification-card__emoji .react-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .notifications-shell .notification-card__body {
+    grid-area: body;
+    min-width: 0;
+  }
+
+  .notifications-shell .notification-card__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .notifications-shell .notification-card__title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .notifications-shell .notification-card__unread-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: var(--color-brand, #b91c1c);
+  }
+
+  .notifications-shell .notification-card__message {
+    margin: 2px 0 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--color-text-muted, #6b7280);
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .notifications-shell .notification-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 6px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--color-text-muted, #6b7280);
+  }
+
+  .notifications-shell .notification-card__type {
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  /* Action row: primary link on the left, 44px icon buttons on the right. */
+  .notifications-shell .notification-card__actions {
+    grid-area: actions;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin: 0 -4px;
+    padding-top: 4px;
+    border-top: 1px solid var(--color-border, rgb(0 0 0 / 0.08));
+  }
+
+  .notifications-shell .notification-card__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-right: auto;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-brand, #b91c1c);
+    text-decoration: none;
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .notifications-shell .notification-card__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--color-text-muted, #6b7280);
+    cursor: pointer;
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .notifications-shell .notification-card__action .react-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .notifications-shell .notification-card__action--delete {
+    color: var(--color-danger, #b91c1c);
+  }
+
+  /* Touch feedback (hover is not available on phones). */
+  .notifications-shell .notification-card__link:active,
+  .notifications-shell .notification-card__action:active,
+  .notifications-shell .notifications-btn:active,
+  .notifications-shell .notifications-tab:active {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  /* Visible keyboard focus (external keyboards, switch access). */
+  .notifications-mobile-header__back:focus-visible,
+  .notifications-shell .notifications-tab:focus-visible,
+  .notifications-shell .notifications-btn:focus-visible,
+  .notifications-shell .notification-card__link:focus-visible,
+  .notifications-shell .notification-card__action:focus-visible,
+  .notifications-shell .notifications-empty__cta:focus-visible {
+    outline: 2px solid var(--color-brand, #b91c1c);
+    outline-offset: 2px;
+  }
+
+  /* ------------------------------------------------------------
+   * 5. Empty / loading state
+   * ------------------------------------------------------------ */
+  .notifications-shell .notifications-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 48px 16px;
+    text-align: center;
+  }
+
+  .notifications-shell .notifications-empty > .react-icon {
+    width: 40px;
+    height: 40px;
+    color: var(--color-text-muted, #6b7280);
+  }
+
+  .notifications-shell .notifications-empty h2 {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .notifications-shell .notifications-empty p {
+    max-width: 32ch;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-text-muted, #6b7280);
+    text-wrap: pretty;
+  }
+
+  .notifications-shell .notifications-empty__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 0 20px;
+    border-radius: 12px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+}
+
+/* Very narrow phones (≤360px): tighten the gutter and the tab labels. */
+@media (max-width: 360px) {
+  .notifications-shell .notifications-scroll {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .notifications-shell .notifications-tab {
+    gap: 4px;
+    padding: 0 4px;
+    font-size: 0.8125rem;
+  }
+
+  .notifications-shell .notifications-btn {
+    padding: 0 10px;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .notifications-mobile-header__back,
+  .notifications-shell .notifications-tab,
+  .notifications-shell .notifications-btn,
+  .notifications-shell .notification-card__link,
+  .notifications-shell .notification-card__action {
+    transition: none;
+  }
+}

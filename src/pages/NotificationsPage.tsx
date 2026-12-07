@@ -12,6 +12,8 @@ import { useNotificationStore } from '../store/notificationStore';
 import ProductImage from '../components/ProductImage';
 import type { Notification } from '../types/notification';
 import './NotificationsPage.css';
+// Phone layout (≤767px). Imported after the base CSS so its overrides win.
+
 
 type FilterTab = 'all' | 'unread' | 'read';
 
@@ -185,6 +187,13 @@ export default function NotificationsPage() {
     await deleteNotification(id);
   };
 
+  // Phone back button: return to wherever the bell was tapped from.
+  // Falls back to the dashboard when the page was opened directly (no history).
+  const handleBack = () => {
+    if (window.history.length > 1) navigate(-1);
+    else navigate('/dashboard');
+  };
+
   const handleClearAll = async () => {
     if (!session?.id) return;
     if (notifications.length === 0) {
@@ -337,6 +346,27 @@ export default function NotificationsPage() {
         </button>
 
         <div className="notifications-scroll">
+          {/* PHONE HEADER — shown ≤767px only (hero + "Back to Dashboard" are hidden there) */}
+          <div className="notifications-mobile-header">
+            <button
+              type="button"
+              className="notifications-mobile-header__back"
+              onClick={handleBack}
+              aria-label="Go back"
+            >
+              <ArrowLeft className="react-icon" aria-hidden="true" />
+            </button>
+            <h1 className="notifications-mobile-header__title">Notifications</h1>
+            {unreadCount > 0 && (
+              <span
+                className="notifications-mobile-header__count"
+                aria-label={`${unreadCount} unread`}
+              >
+                {unreadCount > 99 ? '99+' : unreadCount} new
+              </span>
+            )}
+          </div>
+
           <Link to="/dashboard" className="notifications-back">
             <ArrowLeft className="react-icon" aria-hidden="true" />
             <span>Back to Dashboard</span>
