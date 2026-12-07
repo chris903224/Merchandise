@@ -1,13 +1,27 @@
 /* ==========================================================================
-   Saint Jude College Manila — RESPONSIVE (FULL VERSION)
-   ✅ Desktop / tablet: walang binago (retained)
-   ✅ Mobile Home: Top bar (search + cart) → Hero → Products feed → Bottom nav
-   ✅ Isang file lang — kasama na ang lahat ng mobile-app.css, HINDI mo na
-      kailangan ng hiwalay na mobile-app.css
+   Saint Jude College Manila — responsive.css
+   Desktop/tablet rules are untouched. Mobile (≤767px) is organised below.
+   Pair file: mobile-pages.css (Me, Cart/Favorites/Orders extras) — import it
+   AFTER this one.
+
+   MOBILE MAP (≤767px)
+     1  Scroll model + page shells
+     2  Top bar (.m-topbar)
+     3  Legacy navbar (pages without .m-topbar)
+     4  Bottom nav
+     5  Mobile home: wrapper + hero
+     6  Products feed
+     7  Auth
+     8  Catalog + product card
+     9  Cart
+    10  Checkout + outcome
+    11  Modals → bottom sheets
+    12  Sidebar drawers
+    13  Tables + touch targets
    ========================================================================== */
 
 /* ============================================================
-   HELPERS — mobile/desktop toggle
+   HELPERS
    ============================================================ */
 
 .mobile-only { display: none; }
@@ -19,8 +33,7 @@
 }
 
 /* ============================================================
-   MOBILE CHROME TOKENS + DEFAULT HIDDEN (desktop)
-   ✅ Naka-map sa --theme-* tokens mo kaya sumusunod sa 10 themes
+   MOBILE TOKENS (mapped to --theme-* so all 10 themes work)
    ============================================================ */
 
 :root {
@@ -34,13 +47,24 @@
   --m-danger: var(--theme-danger);
   --m-on-danger: var(--theme-on-danger);
 
-  --m-topbar-h: 60px;  /* walang safe-area */
-  --m-chips-h: 65px;   /* 44 chip + 20 padding + 1 border */
-  --m-nav-h: 68px;     /* walang safe-area */
+  /* Fixed light palette used by mobile-pages.css.
+     To theme those screens, remap these to --theme-* tokens. */
+  --m-card: #fff;
+  --m-page: #f5f5f5;
+  --m-ink: #222;
+  --m-mute: #777;
+  --m-faint: #aaa;
+  --m-hair: #f0f0f0;
+  --m-on-brand: #fff;
+  --m-ok: #1a7f4b;
+
+  --m-topbar-h: 60px;
+  --m-chips-h: 65px;  /* 44 chip + 20 padding + 1 border */
+  --m-nav-h: 68px;
   --m-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* Desktop: itago ang mobile top bar + bottom nav */
+/* Desktop: hide mobile chrome */
 .m-topbar,
 .mobile-bottom-nav {
   display: none;
@@ -425,11 +449,7 @@
     height: 1.25rem;
   }
 
-  .register-input {
-    min-height: 2.6rem;
-    font-size: 0.82rem;
-  }
-
+  .register-input,
   .register-submit {
     min-height: 2.6rem;
     font-size: 0.82rem;
@@ -512,50 +532,7 @@
 }
 
 /* ============================================================
-   SMALL TABLET — 480px
-   ============================================================ */
-
-@media (max-width: 480px) {
-  .dashboard-stats-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .dashboard-profile-card {
-    padding: 1rem;
-  }
-
-  .dashboard-avatar-wrapper {
-    width: 60px;
-    height: 60px;
-  }
-
-  .dashboard-avatar-wrapper > div,
-  .dashboard-avatar-wrapper > img {
-    width: 60px !important;
-    height: 60px !important;
-  }
-
-  .dashboard-user-name {
-    font-size: 1.1rem;
-  }
-
-  .dashboard-user-details {
-    flex-direction: column;
-    gap: 0.35rem;
-    align-items: center;
-  }
-
-  .dashboard-quick-buttons {
-    flex-direction: column;
-  }
-
-  .dashboard-quick-buttons .button {
-    width: 100%;
-  }
-}
-
-/* ============================================================
-   MINI RAIL — collapsed sidebar (desktop)
+   DESKTOP — collapsed sidebar rail (≥1024px)
    ============================================================ */
 
 @media (min-width: 1024px) {
@@ -644,35 +621,53 @@
 }
 
 /* ==========================================================================
-   ✅ MOBILE — TIKTOK SHOP STYLE (max-width: 767px)
+   MOBILE (max-width: 767px)
    ========================================================================== */
 
 @media (max-width: 767px) {
 
   /* ============================================================
-     1. GLOBAL RESET — allow scroll
+     1. SCROLL MODEL + PAGE SHELLS
+     One block for the document scroll rules (previously declared twice).
+     overflow-x: clip (not hidden) when .m-topbar exists, otherwise
+     position: sticky breaks inside a scroll container.
      ============================================================ */
 
   html,
-  body {
-    overflow-y: auto !important;
+  body,
+  #root {
     overflow-x: hidden !important;
-    max-width: 100vw;
+    overflow-y: auto !important;
     height: auto !important;
     max-height: none !important;
     position: static !important;
+  }
+
+  html,
+  body {
+    max-width: 100vw;
     -webkit-tap-highlight-color: transparent;
     background: var(--theme-bg-solid);
   }
 
-  #root {
-    overflow: visible !important;
-    height: auto !important;
-    max-height: none !important;
-    position: static !important;
+  html:has(.m-topbar),
+  body:has(.m-topbar),
+  body:has(.m-topbar) #root,
+  body:has(.m-topbar) .site-shell,
+  body:has(.m-topbar) .page-shell,
+  body:has(.m-topbar) .home-page {
+    overflow-x: clip !important;
+    overflow-y: visible !important;
   }
 
-  /* Alisin glass effect sa mobile (performance) */
+  /* The old navbar sits OUTSIDE and ABOVE .m-topbar, so :has() not ~ */
+  body:has(.m-topbar) .site-nav,
+  body:has(.m-topbar) .site-header,
+  body:has(.m-topbar) .app-topbar {
+    display: none !important;
+  }
+
+  /* No glass blur on mobile (performance) */
   .home-section,
   .home-card,
   .cart-items,
@@ -692,9 +687,6 @@
     -webkit-backdrop-filter: none !important;
   }
 
-  /* Page shell — 12px sa gilid (ibinalik sa orihinal para hindi masira ang
-     Cart, Checkout, Catalog, Dashboard, atbp.). Ang mobile home ay hindi
-     gumagamit ng page-shell kaya full-width pa rin ang hero. */
   .page-shell,
   .site-shell,
   .cart-page,
@@ -717,43 +709,8 @@
     max-height: none !important;
   }
 
-  /* Alisin zoom sa auth */
-  .auth-experience {
-    zoom: 1 !important;
-    transform: none !important;
-    width: 100% !important;
-    margin-left: 0 !important;
-  }
-
   /* ============================================================
-     2. STICKY FIX + ITAGO ANG LUMANG NAVBAR
-     ✅ overflow-x:hidden (sa itaas) ay gumagawa ng scroll container kaya
-        HINDI gumagana ang position: sticky sa loob nito.
-        overflow-x: clip ay pareho ang epekto pero hindi gumagawa ng
-        scroll container.
-     ✅ Naka-gate sa :has(.m-topbar) — iba pang pages ay hindi apektado
-     ✅ Gumagamit ng :has() (hindi ~) kasi ang lumang navbar ay nasa
-        LABAS at NASA ITAAS ng top bar, hindi sibling na kasunod
-     ============================================================ */
-
-  html:has(.m-topbar),
-  body:has(.m-topbar),
-  body:has(.m-topbar) #root,
-  body:has(.m-topbar) .site-shell,
-  body:has(.m-topbar) .page-shell,
-  body:has(.m-topbar) .home-page {
-    overflow-x: clip !important;
-    overflow-y: visible !important;
-  }
-
-  body:has(.m-topbar) .site-nav,
-  body:has(.m-topbar) .site-header,
-  body:has(.m-topbar) .app-topbar {
-    display: none !important;
-  }
-
-  /* ============================================================
-     3. NEW MOBILE TOP BAR — SEARCH + CART LANG
+     2. TOP BAR — search + cart
      ============================================================ */
 
   .m-topbar {
@@ -785,7 +742,9 @@
     min-width: 0;
     display: flex;
     align-items: center;
+    gap: 8px;
     height: 44px;
+    padding-left: 14px;
     border-radius: 999px;
     background: var(--m-field);
     border: 1px solid var(--m-border);
@@ -798,25 +757,28 @@
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-accent) 18%, transparent);
   }
 
+  /* Icon is a flex sibling of the input (not absolutely positioned),
+     so text can never run underneath it. */
   .m-topbar__search-icon {
-    position: absolute;
-    left: 14px;
+    flex: none;
     width: 18px;
     height: 18px;
     color: var(--m-muted);
     pointer-events: none;
   }
 
-  .m-topbar__input {
-    width: 100%;
+  /* Right padding clears the absolutely-placed clear button */
+  .m-topbar .m-topbar__input {
+    flex: 1;
+    min-width: 0;
     height: 100%;
-    padding: 0 44px 0 40px;
+    padding: 0 44px 0 0;
     border: 0;
     border-radius: inherit;
     background: transparent;
     color: var(--m-text);
     font-family: inherit;
-    font-size: 16px; /* iOS: <16px = auto-zoom */
+    font-size: 16px; /* iOS auto-zooms below 16px */
     outline: none;
     -webkit-appearance: none;
     appearance: none;
@@ -907,9 +869,8 @@
   }
 
   /* ============================================================
-     4. LUMANG NAVBAR (para sa pages na wala pang bagong top bar)
-     ✅ Ibinalik — kailangan pa ng Catalog, Cart, Profile, atbp.
-        Itatago lang ito kapag may .m-topbar (tingnan ang #2)
+     3. LEGACY NAVBAR — still used by Catalog, Cart, Profile, etc.
+        Hidden on any page that renders .m-topbar (see §1).
      ============================================================ */
 
   .site-nav,
@@ -966,11 +927,12 @@
     line-height: 1.1 !important;
   }
 
-  .brand__tagline {
-    display: none !important;
-  }
-
-  .nav-search {
+  .brand__tagline,
+  .nav-search,
+  .nav-action__label,
+  .nav-avatar-chevron,
+  .nav-actions > a[href="/catalog"],
+  .nav-actions > a[href="/cart"] {
     display: none !important;
   }
 
@@ -979,10 +941,6 @@
     align-items: center !important;
     gap: 2px !important;
     flex-shrink: 0 !important;
-  }
-
-  .nav-action__label {
-    display: none !important;
   }
 
   .nav-action {
@@ -1007,11 +965,6 @@
     width: 20px !important;
     height: 20px !important;
     stroke-width: 1.8 !important;
-  }
-
-  .nav-actions > a[href="/catalog"],
-  .nav-actions > a[href="/cart"] {
-    display: none !important;
   }
 
   .nav-cart-count {
@@ -1093,17 +1046,10 @@
     color: var(--theme-primary) !important;
   }
 
-  .nav-avatar-chevron {
-    display: none !important;
-  }
-
-  /* NAV DROPDOWN — full-screen drawer */
+  /* Profile dropdown → full-screen drawer */
   .nav-dropdown {
     position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
+    inset: 0 !important;
     width: 100vw !important;
     max-width: 100vw !important;
     height: 100vh !important;
@@ -1117,8 +1063,7 @@
       max(24px, env(safe-area-inset-bottom)) !important;
     background: var(--theme-surface) !important;
     overflow-y: auto !important;
-    animation: navDrawerSlideDown 320ms
-      cubic-bezier(0.22, 1, 0.36, 1) !important;
+    animation: navDrawerSlideDown 320ms cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
 
   @keyframes navDrawerSlideDown {
@@ -1173,14 +1118,19 @@
     min-width: 0 !important;
   }
 
-  .nav-dropdown-name {
-    font-size: 16px !important;
-    font-weight: 700 !important;
-    color: var(--theme-text) !important;
-    margin: 0 0 2px !important;
+  .nav-dropdown-name,
+  .nav-dropdown-email {
+    margin: 0 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+  }
+
+  .nav-dropdown-name {
+    margin-bottom: 2px !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: var(--theme-text) !important;
   }
 
   .nav-dropdown-role {
@@ -1193,10 +1143,6 @@
   .nav-dropdown-email {
     font-size: 12px !important;
     color: var(--theme-text-muted) !important;
-    margin: 0 !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
   }
 
   .nav-dropdown-divider {
@@ -1238,16 +1184,11 @@
     flex-shrink: 0 !important;
   }
 
-  .nav-dropdown-item--themes {
-    color: var(--theme-text) !important;
-  }
-
   .nav-dropdown-item--danger {
     color: var(--theme-danger) !important;
     background: rgba(var(--theme-danger-rgb), 0.06) !important;
     border: 1px solid rgba(var(--theme-danger-rgb), 0.2) !important;
     margin-top: 12px !important;
-    min-height: 52px !important;
     justify-content: center !important;
   }
 
@@ -1277,7 +1218,7 @@
   }
 
   /* ============================================================
-     5. BOTTOM NAV (TikTok / Shopee style): Home · Orders · Favorites · Me
+     4. BOTTOM NAV — Home · Orders · Favorites · Me
      ============================================================ */
 
   .mobile-bottom-nav {
@@ -1290,7 +1231,6 @@
     display: flex !important;
     align-items: center !important;
     justify-content: space-around !important;
-    /* ✅ Isinama ang safe-area sa height para hindi maipit ang icon at label */
     height: calc(var(--m-nav-h) + env(safe-area-inset-bottom, 0px)) !important;
     padding: 6px 0 calc(6px + env(safe-area-inset-bottom, 0px)) !important;
     background: var(--theme-surface) !important;
@@ -1347,7 +1287,7 @@
     stroke-width: 2.4 !important;
   }
 
-  /* Feedback sa pointer-down, hindi sa release */
+  /* Feedback on pointer-down, not on release */
   .mobile-bottom-nav__item:active .mobile-bottom-nav__icon-wrap {
     transform: scale(0.88) !important;
   }
@@ -1367,38 +1307,22 @@
     display: grid !important;
     place-items: center !important;
   }
-s
-
-  /* Itago ang site footer sa mobile kapag may bottom nav —
-     ang "Reserve now, pick up without the queue" card ay galing sa Footer.tsx */
-  body:has(.mobile-bottom-nav) .site-footer {
-    display: none !important;
-  }
 
   /* ============================================================
-     6. MOBILE HOME — wrapper
+     5. MOBILE HOME — wrapper + hero
      ============================================================ */
 
+  /* clip (not hidden) so the sticky chips keep working */
   .mobile-home {
     width: 100%;
     max-width: 100%;
     min-height: 100vh;
     min-height: 100dvh;
     background: var(--theme-bg-solid);
-    padding: 0 0 90px;
+    padding: 0 0 calc(var(--m-nav-h) + env(safe-area-inset-bottom, 0px) + 16px);
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    overflow-x: hidden;
-  }
-
-  /* ✅ Bagong home: walang gap, may space para sa bottom nav,
-        clip (hindi hidden) para gumana ang sticky chips */
-  .mobile-home.m-home {
     gap: 0;
-    padding-bottom: calc(
-      var(--m-nav-h) + env(safe-area-inset-bottom, 0px) + 16px
-    );
     overflow-x: clip;
   }
 
@@ -1414,12 +1338,6 @@ s
     border: 0;
   }
 
-  /* ============================================================
-     7. MOBILE HERO — KEEP (kapareho ng nasa picture, theme-aware)
-     ✅ Ibinalik sa theme tokens. Dati ay naka-force na puti at
-        hard-coded ang kulay kaya hindi sumusunod sa 10 themes.
-     ============================================================ */
-
   .mobile-hero {
     position: relative;
     margin: 0;
@@ -1431,13 +1349,16 @@ s
       var(--theme-bg-solid) 0%,
       var(--theme-surface) 100%
     );
+    /* so sticky chips never cover the hero when scrolling back up */
+    scroll-margin-top: calc(
+      var(--m-topbar-h) + var(--m-chips-h) + env(safe-area-inset-top, 0px) + 8px
+    );
   }
 
   .mobile-hero__bg {
     position: absolute;
     inset: 0;
-    /* ✅ /campus.png (hindi /public/campus.png) — gumagana sa dev AT build */
-    background-image: url('/campus.png');
+    background-image: url('/campus.png'); /* /campus.png works in dev AND build */
     background-size: cover;
     background-position: center;
     opacity: 0.15;
@@ -1544,7 +1465,8 @@ s
   }
 
   /* ============================================================
-     8. PRODUCTS FEED — kasunod agad ng hero (TikTok Shop style)
+     6. PRODUCTS FEED — directly after the hero
+        (the grid itself is .mobile-catalog-grid, see §8)
      ============================================================ */
 
   .m-feed__chips {
@@ -1568,18 +1490,27 @@ s
     display: none;
   }
 
-  /* Kapareho ng look ng .mobile-catalog-chip */
+  /* While typing in search, un-stick the chips so they don't float over the hero.
+     (Fixed: this used to lose to a specificity guard that is no longer needed.) */
+  body:has(.m-topbar__input:focus) .m-feed__chips {
+    position: static !important;
+    top: auto !important;
+  }
+
   .m-chip {
     flex: none;
     height: 44px;
+    min-width: 48px;
     padding: 0 16px;
     border: 1px solid var(--m-border);
     border-radius: 999px;
     background: var(--m-field);
-    color: var(--m-text);
+    /* !important: keeps the "All" chip label visible against global button colors */
+    color: var(--m-text) !important;
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
+    text-align: center;
     white-space: nowrap;
     scroll-snap-align: start;
     touch-action: manipulation;
@@ -1598,10 +1529,36 @@ s
   .m-chip[aria-pressed='true'] {
     background: var(--m-accent);
     border-color: var(--m-accent);
-    color: var(--m-on-accent);
+    color: var(--m-on-accent) !important;
   }
 
-  /* Ang grid mismo ay galing sa .mobile-catalog-grid (2 cols, 10px gap) */
+  .m-feed__search {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 8px 12px 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgb(0 0 0 / 0.05);
+    font-size: 13px;
+  }
+
+  .m-feed__search button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+
+  .m-feed__search svg {
+    width: 16px;
+    height: 16px;
+  }
+
   .m-feed .m-feed__grid {
     margin-top: 12px;
     scroll-margin-top: calc(
@@ -1652,323 +1609,7 @@ s
   }
 
   /* ============================================================
-     9. LEGACY MOBILE HOME PIECES (hindi na gamit ng bagong home,
-        pero iniwan para hindi masira kung may ibang gumagamit)
-        ✅ .mobile-product-card* ay GAMIT pa ng MobileProductCard
-     ============================================================ */
-
-  .mobile-category-chips {
-    display: flex;
-    gap: 8px;
-    padding: 4px 20px 0;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-
-  .mobile-category-chips::-webkit-scrollbar {
-    display: none;
-  }
-
-  .mobile-category-chip {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-    padding: 10px 14px;
-    min-width: 84px;
-    border-radius: 14px;
-    background: var(--theme-surface);
-    border: 1px solid var(--theme-border);
-    color: var(--theme-text);
-    font-size: 11px;
-    font-weight: 600;
-    text-decoration: none;
-    scroll-snap-align: start;
-  }
-
-  .mobile-category-chip:active {
-    background: var(--theme-surface-2);
-    transform: scale(0.96);
-  }
-
-  .mobile-category-chip .react-icon {
-    width: 20px;
-    height: 20px;
-    color: var(--theme-primary);
-  }
-
-  .mobile-home-section {
-    padding: 16px;
-    margin: 0 12px;
-    background: var(--theme-surface);
-    border: 1px solid var(--theme-border);
-    border-radius: 16px;
-  }
-
-  .mobile-home-section__head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-
-  .mobile-home-section__kicker {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--theme-accent);
-    margin: 0 0 4px;
-  }
-
-  .mobile-home-section__title {
-    font-family: var(--font-display);
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--theme-text);
-    margin: 0;
-    line-height: 1.2;
-  }
-
-  .mobile-home-section__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 6px 10px;
-    border-radius: 8px;
-    background: rgba(var(--theme-primary-rgb), 0.1);
-    color: var(--theme-primary);
-    font-size: 12px;
-    font-weight: 700;
-    text-decoration: none;
-    flex-shrink: 0;
-  }
-
-  .mobile-home-section__link .react-icon {
-    width: 12px;
-    height: 12px;
-  }
-
-  .mobile-product-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .mobile-product-card {
-    display: flex;
-    flex-direction: column;
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--theme-surface);
-    border: 1px solid var(--theme-border);
-    text-decoration: none;
-    color: inherit;
-  }
-
-  .mobile-product-card__media {
-    position: relative;
-    aspect-ratio: 1 / 1;
-    overflow: hidden;
-    background: var(--theme-surface-2);
-  }
-
-  .mobile-product-card__image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .mobile-product-card__badge {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    padding: 4px 8px;
-    border-radius: 6px;
-    background: var(--theme-warning);
-    color: var(--theme-on-warning);
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-
-  .mobile-product-card__badge.is-low {
-    background: var(--theme-warning);
-    color: var(--theme-on-warning);
-  }
-
-  .mobile-product-card__badge.is-out {
-    background: var(--theme-danger);
-    color: var(--theme-on-danger);
-  }
-
-  .mobile-product-card__body {
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .mobile-product-card__name {
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--theme-text);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    min-height: 2.6em;
-    margin: 0;
-  }
-
-  .mobile-product-card__category {
-    font-size: 10px;
-    color: var(--theme-text-muted);
-    margin: 0;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    font-weight: 600;
-  }
-
-  .mobile-product-card__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 4px;
-  }
-
-  .mobile-product-card__price {
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--theme-primary);
-    margin: 0;
-  }
-
-  .mobile-product-card__oos {
-    font-size: 10px;
-    font-weight: 700;
-    color: var(--theme-danger);
-    text-transform: uppercase;
-  }
-
-  .mobile-category-cards {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .mobile-category-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px;
-    border-radius: 12px;
-    background: var(--theme-surface-2);
-    border: 1px solid var(--theme-border);
-    text-decoration: none;
-    color: inherit;
-  }
-
-  .mobile-category-card:active {
-    background: var(--theme-surface);
-  }
-
-  .mobile-category-card__icon {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: rgba(var(--theme-primary-rgb), 0.1);
-    color: var(--theme-primary);
-    flex-shrink: 0;
-  }
-
-  .mobile-category-card__icon .react-icon {
-    width: 20px;
-    height: 20px;
-  }
-
-  .mobile-category-card__copy {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .mobile-category-card__name {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--theme-text);
-    margin: 0 0 2px;
-    line-height: 1.3;
-  }
-
-  .mobile-category-card__desc {
-    font-size: 12px;
-    color: var(--theme-text-muted);
-    margin: 0;
-    line-height: 1.4;
-  }
-
-  .mobile-category-card__chev {
-    width: 18px;
-    height: 18px;
-    color: var(--theme-text-muted);
-    flex-shrink: 0;
-  }
-
-  .mobile-visit-card {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .mobile-visit-card__head {
-    margin-bottom: 4px;
-  }
-
-  .mobile-visit-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .mobile-visit-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--theme-text-muted);
-  }
-
-  .mobile-visit-list__icon {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: rgba(var(--theme-primary-rgb), 0.1);
-    color: var(--theme-primary);
-    flex-shrink: 0;
-  }
-
-  .mobile-visit-list__icon .react-icon {
-    width: 15px;
-    height: 15px;
-  }
-
-  /* ============================================================
-     10. AUTH PAGES — stacked cards
+     7. AUTH — stacked cards
      ============================================================ */
 
   .auth-experience {
@@ -2008,7 +1649,11 @@ s
     gap: 10px !important;
   }
 
-  .auth-quick-login {
+  .auth-quick-login,
+  .auth-brand__divider,
+  .auth-guideline__icon,
+  .auth-guidelines .auth-section-heading__eyebrow,
+  .auth-card::before {
     display: none !important;
   }
 
@@ -2038,10 +1683,6 @@ s
     color: var(--theme-text) !important;
     white-space: nowrap !important;
     line-height: 1.1 !important;
-  }
-
-  .auth-brand__divider {
-    display: none !important;
   }
 
   .auth-brand__tagline {
@@ -2075,27 +1716,34 @@ s
     overflow: visible !important;
   }
 
+  .auth-experience__content > .auth-card { order: 1 !important; }
   .auth-experience__content > .auth-guidelines { order: 2 !important; }
   .auth-experience__content > .auth-marquee { order: 3 !important; }
-  .auth-experience__content > .auth-card { order: 1 !important; }
 
-  .auth-experience__content > .auth-card {
+  /* Shared card surface for the three auth blocks */
+  .auth-experience__content > .auth-card,
+  .auth-guidelines,
+  .auth-marquee {
     background: var(--theme-surface) !important;
     border: 1px solid var(--theme-border) !important;
     border-radius: 20px !important;
-    padding: 24px 20px !important;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
     width: 100% !important;
+  }
+
+  .auth-experience__content > .auth-card,
+  .auth-guidelines {
+    padding: 24px 20px !important;
+  }
+
+  .auth-guidelines {
+    margin: 0 !important;
   }
 
   .auth-card {
     background: transparent !important;
     border-radius: 0 !important;
     padding: 0 !important;
-  }
-
-  .auth-card::before {
-    display: none !important;
   }
 
   .auth-card__header {
@@ -2204,22 +1852,8 @@ s
     font-weight: 700 !important;
   }
 
-  .auth-guidelines {
-    background: var(--theme-surface) !important;
-    border: 1px solid var(--theme-border) !important;
-    border-radius: 20px !important;
-    padding: 24px 20px !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
-    width: 100% !important;
-    margin: 0 !important;
-  }
-
   .auth-guidelines .auth-section-heading {
     margin-bottom: 20px !important;
-  }
-
-  .auth-guidelines .auth-section-heading__eyebrow {
-    display: none !important;
   }
 
   .auth-guidelines .auth-section-heading h2 {
@@ -2300,10 +1934,6 @@ s
     color: var(--theme-on-primary) !important;
   }
 
-  .auth-guideline__icon {
-    display: none !important;
-  }
-
   .auth-guideline__label {
     font-size: 14px !important;
     font-weight: 600 !important;
@@ -2339,14 +1969,9 @@ s
     margin: 0 !important;
   }
 
-  /* Marquee — vertical scroll pa rin */
+  /* Marquee — vertical scroll */
   .auth-marquee {
-    background: var(--theme-surface) !important;
-    border: 1px solid var(--theme-border) !important;
-    border-radius: 20px !important;
     padding: 20px 16px !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
-    width: 100% !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -2472,19 +2097,6 @@ s
     margin-top: 10px !important;
   }
 
-  .register-modal-backdrop {
-    align-items: flex-end !important;
-    padding: 0 !important;
-  }
-
-  .register-modal {
-    max-width: 100% !important;
-    width: 100% !important;
-    max-height: 92vh !important;
-    border-radius: 24px 24px 0 0 !important;
-    padding: 24px 20px calc(24px + env(safe-area-inset-bottom)) !important;
-  }
-
   .register-modal__btn {
     min-height: 52px !important;
     font-size: 15px !important;
@@ -2493,7 +2105,7 @@ s
   }
 
   /* ============================================================
-     11. CATALOG MOBILE
+     8. CATALOG + PRODUCT CARD
      ============================================================ */
 
   .mobile-catalog-toolbar {
@@ -2593,7 +2205,102 @@ s
     padding: 0 12px 20px !important;
   }
 
-  /* Filter Drawer */
+  /* Product card (used by MobileProductCard) */
+  .mobile-product-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-border);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .mobile-product-card__media {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: var(--theme-surface-2);
+  }
+
+  .mobile-product-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .mobile-product-card__badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--theme-warning);
+    color: var(--theme-on-warning);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .mobile-product-card__badge.is-out {
+    background: var(--theme-danger);
+    color: var(--theme-on-danger);
+  }
+
+  .mobile-product-card__body {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mobile-product-card__name {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--theme-text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.6em;
+    margin: 0;
+  }
+
+  .mobile-product-card__category {
+    font-size: 10px;
+    color: var(--theme-text-muted);
+    margin: 0;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .mobile-product-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+  }
+
+  .mobile-product-card__price {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--theme-primary);
+    margin: 0;
+  }
+
+  .mobile-product-card__oos {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--theme-danger);
+    text-transform: uppercase;
+  }
+
+  /* Filter drawer */
   .mobile-filter-drawer {
     position: fixed !important;
     inset: 0 !important;
@@ -2743,7 +2450,9 @@ s
   }
 
   /* ============================================================
-     12. CART MOBILE
+     9. CART
+     Hero, container padding, toolbar layout and the summary bar are
+     decided here; mobile-pages.css only adds what is not set below.
      ============================================================ */
 
   .cart-page { padding-top: 12px !important; }
@@ -2752,25 +2461,6 @@ s
     width: 100% !important;
     max-width: 100% !important;
     padding: 0 !important;
-  }
-
-  .cart-hero {
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    gap: 12px !important;
-    padding: 18px !important;
-    margin-bottom: 16px !important;
-    min-height: auto !important;
-    border-radius: 16px !important;
-  }
-
-  .cart-hero__title { font-size: 24px !important; }
-  .cart-hero__description { font-size: 13px !important; }
-  .cart-hero__quote { text-align: left !important; font-size: 13px !important; }
-
-  .cart-body {
-    grid-template-columns: 1fr !important;
-    gap: 14px !important;
   }
 
   .cart-toolbar {
@@ -2940,7 +2630,9 @@ s
     color: var(--theme-text) !important;
   }
 
-  .cart-summary {
+  /* Cart + checkout summary: sticky bottom sheet */
+  .cart-summary,
+  .checkout-summary {
     position: sticky !important;
     bottom: 0 !important;
     top: auto !important;
@@ -2949,6 +2641,9 @@ s
     margin: 12px -12px 0 !important;
     padding: 16px 16px calc(16px + env(safe-area-inset-bottom)) !important;
     box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.15) !important;
+  }
+
+  .cart-summary {
     border: 1px solid var(--theme-border) !important;
     border-bottom: none !important;
     background: var(--theme-surface) !important;
@@ -2968,7 +2663,7 @@ s
   }
 
   /* ============================================================
-     13. CHECKOUT MOBILE
+     10. CHECKOUT + ORDER OUTCOME
      ============================================================ */
 
   .checkout-container {
@@ -3029,27 +2724,12 @@ s
     min-height: 64px !important;
   }
 
-  .checkout-summary {
-    position: sticky !important;
-    bottom: 0 !important;
-    top: auto !important;
-    z-index: 50 !important;
-    border-radius: 20px 20px 0 0 !important;
-    margin: 12px -12px 0 !important;
-    padding: 16px 16px calc(16px + env(safe-area-inset-bottom)) !important;
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.15) !important;
-  }
-
   .checkout-summary__submit {
     min-height: 52px !important;
     font-size: 15px !important;
     font-weight: 700 !important;
     border-radius: 14px !important;
   }
-
-  /* ============================================================
-     14. ORDER CONFIRMATION
-     ============================================================ */
 
   .checkout-outcome-page {
     padding: 20px 16px 100px !important;
@@ -3096,7 +2776,7 @@ s
   }
 
   /* ============================================================
-     15. MODALS — bottom sheet
+     11. MODALS → bottom sheets
      ============================================================ */
 
   .gcash-modal-backdrop,
@@ -3117,6 +2797,7 @@ s
     padding: 24px 16px calc(24px + env(safe-area-inset-bottom)) !important;
   }
 
+  /* Grab handle */
   .gcash-modal::before,
   .od-modal::before,
   .register-modal::before {
@@ -3146,11 +2827,11 @@ s
   .gcash-modal__qr-image { max-width: 100% !important; min-width: auto !important; }
 
   /* ============================================================
-     16. SIDEBAR DRAWER (dashboard/profile/settings)
+     12. SIDEBAR DRAWERS
+     (.dashboard-sidebar is display:none on mobile — see mobile-pages.css)
      ============================================================ */
 
   .app-sidebar,
-  .dashboard-sidebar,
   .profile-sidebar,
   .settings-sidebar {
     position: fixed !important;
@@ -3174,7 +2855,6 @@ s
   }
 
   .app-sidebar.is-open,
-  .dashboard-sidebar.is-open,
   .profile-sidebar.is-open,
   .settings-sidebar.is-open {
     transform: translateX(0) !important;
@@ -3182,7 +2862,6 @@ s
     visibility: visible !important;
   }
 
-  .dashboard-sidebar .dashboard-sidebar__item,
   .profile-sidebar .profile-sidebar__item,
   .settings-sidebar .settings-sidebar__item {
     justify-content: flex-start !important;
@@ -3194,14 +2873,13 @@ s
     margin-bottom: 4px !important;
   }
 
-  .dashboard-sidebar .dashboard-sidebar__item::after,
   .profile-sidebar .profile-sidebar__item::after,
   .settings-sidebar .settings-sidebar__item::after {
     display: none !important;
   }
 
   /* ============================================================
-     17. TABLES — horizontal scroll
+     13. TABLES + TOUCH TARGETS
      ============================================================ */
 
   table,
@@ -3219,10 +2897,6 @@ s
     padding: 10px 12px !important;
   }
 
-  /* ============================================================
-     18. TOUCH OPTIMIZATION
-     ============================================================ */
-
   button,
   .button,
   [role='button'],
@@ -3237,10 +2911,25 @@ s
     min-height: 44px !important;
     font-size: 16px !important;
   }
+
+  /* Specificity guard for HomePage.css, which has
+       html body #root > * { position: relative !important; z-index: 1 !important }
+     Top bar / bottom nav can be direct children of #root. */
+  html body #root .m-topbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 100 !important;
+  }
+
+  html body #root .mobile-bottom-nav {
+    position: fixed !important;
+    bottom: 0 !important;
+    z-index: 200 !important;
+  }
 }
 
 /* ============================================================
-   SMALL MOBILE — 480px
+   SMALL PHONES — 480px (one block; was two)
    ============================================================ */
 
 @media (max-width: 480px) {
@@ -3256,10 +2945,7 @@ s
     font-size: 14.5px !important;
   }
 
-  .auth-input--otp {
-    font-size: 18px !important;
-    letter-spacing: 0.4em !important;
-  }
+  .auth-input--otp { font-size: 18px !important; }
 
   .auth-submit {
     padding: 15px 20px !important;
@@ -3300,11 +2986,9 @@ s
     grid-template-columns: 1fr !important;
   }
 
-  .dashboard-avatar-wrapper {
-    width: 64px !important;
-    height: 64px !important;
-  }
+  .dashboard-profile-card { padding: 1rem; }
 
+  .dashboard-avatar-wrapper,
   .dashboard-avatar-wrapper > div,
   .dashboard-avatar-wrapper > img {
     width: 64px !important;
@@ -3313,20 +2997,23 @@ s
 
   .dashboard-user-name { font-size: 18px !important; }
 
-  .mobile-hero { padding: 24px 16px 20px !important; min-height: 280px !important; }
-  .mobile-hero__title { font-size: 28px !important; }
-  .mobile-hero__desc { font-size: 13px !important; }
-
-  .mobile-category-chip {
-    min-width: 76px !important;
-    padding: 8px 12px !important;
-    font-size: 10px !important;
+  .dashboard-user-details {
+    flex-direction: column;
+    gap: 0.35rem;
+    align-items: center;
   }
 
-  .mobile-category-chip .react-icon {
-    width: 18px !important;
-    height: 18px !important;
+  .dashboard-quick-buttons {
+    flex-direction: column;
   }
+
+  .dashboard-quick-buttons .button {
+    width: 100%;
+  }
+
+  .mobile-hero { padding: 24px 16px 20px; min-height: 280px; }
+  .mobile-hero__title { font-size: 28px; }
+  .mobile-hero__desc { font-size: 13px; }
 
   .mobile-cart-item {
     grid-template-columns: 20px 72px 1fr !important;
@@ -3339,7 +3026,7 @@ s
 }
 
 /* ============================================================
-   LANDSCAPE MOBILE
+   LANDSCAPE PHONES
    ============================================================ */
 
 @media (max-width: 900px) and (orientation: landscape) {
@@ -3367,10 +3054,9 @@ s
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 
-  .mobile-hero { min-height: 260px !important; padding: 20px 16px !important; }
-  .mobile-hero__title { font-size: 26px !important; }
+  .mobile-hero { min-height: 260px; padding: 20px 16px; }
+  .mobile-hero__title { font-size: 26px; }
 
-  .mobile-category-chips { padding: 12px !important; }
   .mobile-bottom-nav__item { font-size: 9px !important; }
 }
 
@@ -3386,7 +3072,7 @@ s
 }
 
 /* ============================================================
-   TOUCH DEVICES — alisin hover transforms
+   TOUCH vs. MOUSE
    ============================================================ */
 
 @media (hover: none) and (pointer: coarse) {
@@ -3398,70 +3084,18 @@ s
   .home-card:hover,
   .home-card:hover .home-card__image,
   .mobile-product-card:active,
-  .hero-carousel .hero-carousel__frame:hover .hero-carousel__image {
+  .hero-carousel .hero-carousel__frame:hover .hero-carousel__image,
+  .hero-carousel__viewport:hover {
     transform: none !important;
   }
 
-  .hero-carousel__viewport:hover { transform: none !important; }
   .hero-carousel__btn:hover { transform: translateY(-50%) !important; }
-  .mobile-category-chip:active { transform: scale(0.96) !important; }
 }
 
-/* Hover — mouse/trackpad lang, hindi stuck sa touch */
+/* Hover only for mouse/trackpad, never stuck on touch */
 @media (max-width: 767px) and (hover: hover) and (pointer: fine) {
   .m-chip:hover:not([aria-pressed='true']) {
     background: var(--m-surface);
-  }
-}
-
-/* ============================================================
-   FINAL SCROLL GUARANTEE
-   ============================================================ */
-
-@media (max-width: 767px) {
-  html, body, #root {
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    height: auto !important;
-    max-height: none !important;
-    position: static !important;
-  }
-
-  /* ✅ Sticky fix ulit (kailangang nasa DULO para manalo sa guarantee sa itaas)
-     Mas mataas ang specificity ng :has() kaya ito ang mananalo */
-  html:has(.m-topbar),
-  body:has(.m-topbar),
-  body:has(.m-topbar) #root {
-    overflow-x: clip !important;
-    overflow-y: visible !important;
-  }
-}
-
-/* ============================================================
-   SPECIFICITY GUARD — para sa HomePage.css
-   Ang HomePage.css ay may:
-     html body #root > * { position: relative !important; z-index: 1 !important; }
-   Kapag direktang anak ng #root ang top bar / bottom nav (nangyayari kapag
-   fragment ang return ng SiteLayout), mapapalitan nito ang sticky/fixed.
-   Mas mataas ang specificity ng mga ito kaya hindi mangyayari iyon.
-   ============================================================ */
-
-@media (max-width: 767px) {
-  html body #root .m-topbar {
-    position: sticky !important;
-    top: 0 !important;
-    z-index: 100 !important;
-  }
-
-  html body #root .mobile-bottom-nav {
-    position: fixed !important;
-    bottom: 0 !important;
-    z-index: 200 !important;
-  }
-
-  html body #root .m-feed__chips {
-    position: sticky !important;
-    z-index: 90 !important;
   }
 }
 
@@ -3475,530 +3109,446 @@ s
     transition: none !important;
   }
 }
+
 /* ============================================================
-   FIXES: Search focus overlap + ALL chip text visibility
+   BOTTOM NAV — solid white, no glass (final override)
+   Kept at the very end so it wins over the earlier !important rules.
    ============================================================ */
 
-/* 1. Kapag naka-focus ang search bar, gawing static ang chips
-      para hindi lumutang sa gitna ng Hero section */
 @media (max-width: 767px) {
-  body:has(.m-topbar__input:focus) .m-feed__chips {
-    position: static !important;
-    top: auto !important;
-  }
-}
-
-/* 2. Siguraduhing may text at sapat na lapad ang bawat chip,
-      lalo na ang "All" chip (para hindi maging blankong pink circle) */
-@media (max-width: 767px) {
-  .m-chip {
-    min-width: 48px !important;
-    color: var(--m-text) !important;
-    text-align: center !important;
-    justify-content: center !important;
+  html body #root .mobile-bottom-nav,
+  .mobile-bottom-nav {
+    background: var(--m-card) !important; /* #fff */
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    opacity: 1 !important;
+    border-top: 1px solid rgba(0, 0, 0, 0.12) !important;
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.1) !important;
   }
 
-  /* Siguraduhing kita ang text kahit naka-active (pink background) */
-  .m-chip[aria-pressed='true'] {
-    color: var(--m-on-accent) !important;
+  /* Inactive items: dark enough to read on white (~5.9:1) */
+  .mobile-bottom-nav__item {
+    color: color-mix(in srgb, var(--m-ink) 72%, white) !important;
+  }
+
+  .mobile-bottom-nav__item.is-active {
+    color: var(--theme-primary) !important;
   }
 }
+/* ==========================================================================
+   mobile-pages.css
+   Me page · Cart / Favorites / Orders extras · footer · legacy chrome.
+   Import AFTER responsive.css (tokens like --m-card live in its :root).
 
-/* 3. Idagdag ang scroll-margin-top sa Hero para kapag nag-scroll
-      pabalik, hindi mag-o-overlap ang sticky chips sa content */
-@media (max-width: 767px) {
-  .mobile-hero {
-    scroll-margin-top: calc(
-      var(--m-topbar-h) + var(--m-chips-h) +
-      env(safe-area-inset-top, 0px) + 8px
-    );
-  }
-}
-/* src/components/mobile/mobile-pages.css
-   Mobile-only. Lahat nasa @media — hindi apektado ang desktop.
-   I-import AFTER responsive.css (hal. sa main.tsx). */
+   What this file does NOT contain anymore (already decided in responsive.css):
+   cart container padding, cart toolbar layout, cart summary bar position,
+   cart hero styling, dashboard sidebar drawer.
+   ========================================================================== */
 
-/* ---------- ME / PROFILE ---------- */
-.m-me { min-height: 100dvh; background: #f5f5f5; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-.m-me__head {
-  background: linear-gradient(160deg, var(--theme-primary), color-mix(in srgb, var(--theme-primary) 70%, #000));
-  color: #fff; padding: calc(12px + env(safe-area-inset-top)) 16px 20px;
-}
-.m-me__actions { display: flex; justify-content: flex-end; gap: 6px; }
-.m-me__icon-btn { position: relative; display: grid; place-items: center; width: 40px; height: 40px; color: #fff; }
-.m-me__icon-btn svg { width: 24px; height: 24px; }
-.m-me__dot { position: absolute; top: 0; right: -2px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: #fff; color: var(--theme-primary); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
-.m-me__user { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
-.m-me__avatar { position: relative; flex: none; }
-.m-me__avatar-btn { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid #fff; border-radius: 50%; background: #222; color: #fff; }
-.m-me__avatar-btn svg { width: 13px; height: 13px; }
-.m-me__who { min-width: 0; }
-.m-me__who h1 { margin: 0; font-size: 20px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.m-me__who p { margin: 2px 0 0; font-size: 13px; opacity: .9; }
+/* ============================================================
+   ME / PROFILE
+   `.m-me .x` selectors are intentional: they out-rank global h1/p/a/button
+   rules. Each property is declared once.
+   ============================================================ */
 
-.m-me__card { margin: 10px 10px 0; padding: 4px 14px 12px; border-radius: 12px; background: #fff; }
-.m-me__card-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 0 8px; color: inherit; text-decoration: none; }
-.m-me__card-head h2 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; }
-.m-me__card-head h2 svg { width: 18px; height: 18px; }
-.m-me__card-head > span { display: flex; align-items: center; font-size: 12px; color: #777; }
-.m-me__card-head > span svg { width: 16px; height: 16px; }
-
-.m-me__orders { display: grid; grid-template-columns: repeat(4, 1fr); }
-.m-me__order { display: grid; justify-items: center; gap: 6px; padding: 8px 0; color: #333; font-size: 12px; text-decoration: none; }
-.m-me__order-icon { position: relative; display: grid; place-items: center; width: 40px; height: 40px; }
-.m-me__order-icon svg { width: 28px; height: 28px; stroke-width: 1.5; }
-.m-me__order-icon b { position: absolute; top: -2px; right: -4px; min-width: 18px; border-radius: 9px; background: var(--theme-primary); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
-
-.m-me__list { padding: 0 14px; }
-.m-me__list a { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #f0f0f0; color: #222; font-size: 14px; text-decoration: none; }
-.m-me__list a:last-child { border-bottom: 0; }
-.m-me__list a svg:first-child { width: 20px; height: 20px; color: var(--theme-primary); }
-.m-me__list a span { flex: 1; }
-.m-me__list a svg:last-child { width: 18px; height: 18px; color: #aaa; }
-
-.m-me__status { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: #888; }
-.m-me__status li { display: flex; align-items: center; gap: 8px; }
-.m-me__status svg { width: 18px; height: 18px; }
-.m-me__status .is-met { color: #1a7f4b; }
-
-.m-me__details { margin: 0; }
-.m-me__details div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
-.m-me__details div:last-child { border-bottom: 0; }
-.m-me__details dt { color: #777; }
-.m-me__details dd { margin: 0; max-width: 60%; text-align: right; word-break: break-word; }
-
-/* ---------- CART / FAVORITES / ORDERS ---------- */
-@media (max-width: 768px) {
-  /* Cart */
-  .cart-hero, .cart-hero__quote, .cart-summary__title { display: none; }
-  .cart-container { padding: 8px 10px calc(150px + env(safe-area-inset-bottom)); }
-  .cart-toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
-  .cart-toolbar__actions { display: flex; gap: 8px; }
-  .cart-toolbar__actions > * { flex: 1; justify-content: center; }
-  .cart-body { display: block; }
-  .cart-summary {
-    position: fixed; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 30;
-    padding: 10px 14px; border-radius: 16px 16px 0 0; background: #fff; box-shadow: 0 -4px 16px rgb(0 0 0 / .08);
-  }
-  .cart-summary__lines > .cart-summary__line { display: none; }
-  .cart-summary__total { display: flex; justify-content: space-between; font-size: 15px; }
-  .cart-summary__actions { display: flex; gap: 8px; margin-top: 8px; }
-  .cart-summary__btn--primary { flex: 1; justify-content: center; }
-  .cart-summary__btn--ghost span { display: none; }
-
-  /* Favorites */
-  .favorites-container { padding: 8px 10px calc(84px + env(safe-area-inset-bottom)); }
-  .favorites-hero { padding: 14px; gap: 8px; }
-  .favorites-hero__title { font-size: 22px; }
-  .favorites-hero__description { display: none; }
-  .favorites-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .favorites-card__name { font-size: 13px; }
-  .favorites-card__cta { font-size: 12px; padding: 8px; }
-
-  /* Orders (DashboardPage) */
-  .dashboard-shell { display: block; }
-  .dashboard-sidebar, .dashboard-hero__quote, .dashboard-toolbar__search { display: none; }
-  .dashboard-main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .dashboard-hero { padding: 14px; }
-  .dashboard-toolbar { padding: 8px 10px; }
-  .dashboard-toolbar__select { width: 100%; }
-  .dashboard-body { display: flex; flex-direction: column-reverse; gap: 10px; padding: 0 10px; }
-  .dashboard-summary { width: 100%; }
-  .order-card { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 12px; }
-  .order-card__thumb { width: 64px; height: 64px; }
-  .order-card__right { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid #f0f0f0; }
-  .order-card__payment { display: none; }
-  .order-card__progress { overflow-x: auto; }
-  .order-pagination { flex-direction: column; gap: 8px; }
+.m-me {
+  min-height: 100dvh;
+  background: var(--m-page);
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
 }
 
-/* ---------- MOBILE CHROME (top bar + bottom nav) ---------- */
-.m-top {
-  position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 4px;
-  padding: calc(8px + env(safe-area-inset-top)) 10px 8px; background: var(--theme-primary); color: #fff;
-}
-.m-top__search { flex: 1; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 10px; background: #fff; color: #888; }
-.m-top__search svg { width: 18px; height: 18px; flex: none; }
-.m-top__search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px; color: #222; }
-.m-top__btn { position: relative; display: grid; place-items: center; width: 40px; height: 40px; color: #fff; }
-.m-top__btn svg { width: 24px; height: 24px; }
-.m-top__badge { position: absolute; top: 2px; right: 0; min-width: 18px; padding: 0 4px; border-radius: 9px; background: #fff; color: var(--theme-primary); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
-.m-bottom {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: grid; grid-template-columns: repeat(4, 1fr);
-  padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid #eee;
-}
-.m-bottom__item { position: relative; display: grid; justify-items: center; gap: 2px; padding: 8px 0; color: #777; font-size: 11px; text-decoration: none; }
-.m-bottom__item svg { width: 24px; height: 24px; }
-.m-bottom__item.is-active { color: var(--theme-primary); font-weight: 600; }
-.m-bottom__badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 16px; border-radius: 8px; background: var(--theme-primary); color: #fff; font-size: 10px; line-height: 16px; text-align: center; }
-/* src/components/mobile/mobile-pages.css
-   Mobile-only. Lahat nasa @media — hindi apektado ang desktop.
-   I-import AFTER responsive.css (hal. sa main.tsx). */
-
-/* ---------- ME / PROFILE ---------- */
-.m-me { min-height: 100dvh; background: #f5f5f5; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-.m-me__head {
-  background: linear-gradient(160deg, var(--theme-primary), color-mix(in srgb, var(--theme-primary) 70%, #000));
-  color: #fff; padding: calc(12px + env(safe-area-inset-top)) 16px 20px;
-}
-.m-me__actions { display: flex; justify-content: flex-end; gap: 6px; }
-.m-me__icon-btn { position: relative; display: grid; place-items: center; width: 40px; height: 40px; color: #fff; }
-.m-me__icon-btn svg { width: 24px; height: 24px; }
-.m-me__dot { position: absolute; top: 0; right: -2px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: #fff; color: var(--theme-primary); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
-.m-me__user { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
-.m-me__avatar { position: relative; flex: none; width: 72px; height: 72px; }
-.m-me__avatar-img { width: 100%; height: 100%; overflow: hidden; border-radius: 50%; border: 3px solid #fff; background: #fff; }
-.m-me__avatar-img > * { width: 100% !important; height: 100% !important; }
-.m-me__avatar-img img { display: block; width: 100% !important; height: 100% !important; max-width: none; object-fit: cover; }
-.m-me__avatar-btn { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid #fff; border-radius: 50%; background: #222; color: #fff; }
-.m-me__avatar-btn svg { width: 13px; height: 13px; }
-.m-me__who { min-width: 0; }
-.m-me__who h1 { margin: 0; font-size: 20px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.m-me__who p { margin: 2px 0 0; font-size: 13px; opacity: .9; }
-
-.m-me__card { margin: 10px 10px 0; padding: 4px 14px 12px; border-radius: 12px; background: #fff; }
-.m-me__card-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 0 8px; color: inherit; text-decoration: none; }
-.m-me__card-head h2 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; }
-.m-me__card-head h2 svg { width: 18px; height: 18px; }
-.m-me__card-head > span { display: flex; align-items: center; font-size: 12px; color: #777; }
-.m-me__card-head > span svg { width: 16px; height: 16px; }
-
-.m-me__orders { display: grid; grid-template-columns: repeat(4, 1fr); }
-.m-me__order { display: grid; justify-items: center; gap: 6px; padding: 8px 0; color: #333; font-size: 12px; text-decoration: none; }
-.m-me__order-icon { position: relative; display: grid; place-items: center; width: 40px; height: 40px; }
-.m-me__order-icon svg { width: 28px; height: 28px; stroke-width: 1.5; }
-.m-me__order-icon b { position: absolute; top: -2px; right: -4px; min-width: 18px; border-radius: 9px; background: var(--theme-primary); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
-
-.m-me__list { padding: 0 14px; }
-.m-me__list a { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #f0f0f0; color: #222; font-size: 14px; text-decoration: none; }
-.m-me__list a:last-child { border-bottom: 0; }
-.m-me__list a svg:first-child { width: 20px; height: 20px; color: var(--theme-primary); }
-.m-me__list a span { flex: 1; }
-.m-me__list a svg:last-child { width: 18px; height: 18px; color: #aaa; }
-
-.m-me__status { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: #888; }
-.m-me__status li { display: flex; align-items: center; gap: 8px; }
-.m-me__status svg { width: 18px; height: 18px; }
-.m-me__status .is-met { color: #1a7f4b; }
-
-.m-me__details { margin: 0; }
-.m-me__details div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
-.m-me__details div:last-child { border-bottom: 0; }
-.m-me__details dt { color: #777; }
-.m-me__details dd { margin: 0; max-width: 60%; text-align: right; word-break: break-word; }
-
-/* ---------- CART / FAVORITES / ORDERS ---------- */
-@media (max-width: 768px) {
-  /* Cart */
-  .cart-hero, .cart-hero__quote, .cart-summary__title { display: none; }
-  .cart-container { padding: 8px 10px calc(150px + env(safe-area-inset-bottom)); }
-  .cart-toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
-  .cart-toolbar__actions { display: flex; gap: 8px; }
-  .cart-toolbar__actions > * { flex: 1; justify-content: center; }
-  .cart-body { display: block; }
-  .cart-summary {
-    position: fixed; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 30;
-    padding: 10px 14px; border-radius: 16px 16px 0 0; background: #fff; box-shadow: 0 -4px 16px rgb(0 0 0 / .08);
-  }
-  .cart-summary__lines > .cart-summary__line { display: none; }
-  .cart-summary__total { display: flex; justify-content: space-between; font-size: 15px; }
-  .cart-summary__actions { display: flex; gap: 8px; margin-top: 8px; }
-  .cart-summary__btn--primary { flex: 1; justify-content: center; }
-  .cart-summary__btn--ghost span { display: none; }
-
-  /* Favorites */
-  .favorites-container { padding: 8px 10px calc(84px + env(safe-area-inset-bottom)); }
-  .favorites-hero { padding: 14px; gap: 8px; }
-  .favorites-hero__title { font-size: 22px; }
-  .favorites-hero__description { display: none; }
-  .favorites-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .favorites-card__name { font-size: 13px; }
-  .favorites-card__cta { font-size: 12px; padding: 8px; }
-
-  /* Orders (DashboardPage) */
-  .dashboard-shell { display: block; }
-  .dashboard-sidebar, .dashboard-hero__quote, .dashboard-toolbar__search { display: none; }
-  .dashboard-main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .dashboard-hero { padding: 14px; }
-  .dashboard-toolbar { padding: 8px 10px; }
-  .dashboard-toolbar__select { width: 100%; }
-  .dashboard-body { display: flex; flex-direction: column-reverse; gap: 10px; padding: 0 10px; }
-  .dashboard-summary { width: 100%; }
-  .order-card { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 12px; }
-  .order-card__thumb { width: 64px; height: 64px; }
-  .order-card__right { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid #f0f0f0; }
-  .order-card__payment { display: none; }
-  .order-card__progress { overflow-x: auto; }
-  .order-pagination { flex-direction: column; gap: 8px; }
+/* No safe-area padding on top: it was already overridden to 12px before. */
+.m-me .m-me__head {
+  padding: 12px 16px 20px;
+  background: linear-gradient(
+    160deg,
+    var(--theme-primary),
+    color-mix(in srgb, var(--theme-primary) 70%, #000)
+  );
+  color: var(--m-on-brand);
 }
 
-/* ---------- MOBILE CHROME (top bar + bottom nav) ---------- */
-.m-top {
-  position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 4px;
-  padding: calc(8px + env(safe-area-inset-top)) 10px 8px; background: var(--theme-primary); color: #fff;
-}
-.m-top__search { flex: 1; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 10px; background: #fff; color: #888; }
-.m-top__search svg { width: 18px; height: 18px; flex: none; }
-.m-top__search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px; color: #222; }
-.m-top__btn { position: relative; display: grid; place-items: center; width: 40px; height: 40px; color: #fff; }
-.m-top__btn svg { width: 24px; height: 24px; }
-.m-top__badge { position: absolute; top: 2px; right: 0; min-width: 18px; padding: 0 4px; border-radius: 9px; background: #fff; color: var(--theme-primary); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
-.m-bottom {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: grid; grid-template-columns: repeat(4, 1fr);
-  padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid #eee;
-}
-.m-bottom__item { position: relative; display: grid; justify-items: center; gap: 2px; padding: 8px 0; color: #777; font-size: 11px; text-decoration: none; }
-.m-bottom__item svg { width: 24px; height: 24px; }
-.m-bottom__item.is-active { color: var(--theme-primary); font-weight: 600; }
-.m-bottom__badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 16px; border-radius: 8px; background: var(--theme-primary); color: #fff; font-size: 10px; line-height: 16px; text-align: center; }
-/* src/components/mobile/mobile-pages.css
-   Mobile-only. Lahat nasa @media — hindi apektado ang desktop.
-   I-import AFTER responsive.css (hal. sa main.tsx). */
-
-/* ---------- ME / PROFILE ---------- */
-.m-me { min-height: 100dvh; background: #f5f5f5; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-.m-me__head {
-  background: linear-gradient(160deg, var(--theme-primary), color-mix(in srgb, var(--theme-primary) 70%, #000));
-  color: #fff; padding: calc(12px + env(safe-area-inset-top)) 16px 20px;
-}
-.m-me__actions { display: flex; justify-content: flex-end; gap: 6px; }
-.m-me__icon-btn { position: relative; display: grid; place-items: center; width: 40px; height: 40px; color: #fff; }
-.m-me__icon-btn svg { width: 24px; height: 24px; }
-.m-me__dot { position: absolute; top: 0; right: -2px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: #fff; color: var(--theme-primary); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
-.m-me__user { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
-.m-me__avatar { position: relative; flex: none; width: 72px; height: 72px; }
-.m-me__avatar-img { width: 100%; height: 100%; overflow: hidden; border-radius: 50%; border: 3px solid #fff; background: #fff; }
-.m-me__avatar-img > * { width: 100% !important; height: 100% !important; }
-.m-me__avatar-img img { display: block; width: 100% !important; height: 100% !important; max-width: none; object-fit: cover; }
-.m-me__avatar-btn { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid #fff; border-radius: 50%; background: #222; color: #fff; }
-.m-me__avatar-btn svg { width: 13px; height: 13px; }
-.m-me__who { min-width: 0; }
-.m-me__who h1 { margin: 0; font-size: 20px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.m-me__who p { margin: 2px 0 0; font-size: 13px; opacity: .9; }
-
-.m-me__card { margin: 10px 10px 0; padding: 4px 14px 12px; border-radius: 12px; background: #fff; }
-.m-me__card-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 0 8px; color: inherit; text-decoration: none; }
-.m-me__card-head h2 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; }
-.m-me__card-head h2 svg { width: 18px; height: 18px; }
-.m-me__card-head > span { display: flex; align-items: center; font-size: 12px; color: #777; }
-.m-me__card-head > span svg { width: 16px; height: 16px; }
-
-.m-me__orders { display: grid; grid-template-columns: repeat(4, 1fr); }
-.m-me__order { display: grid; justify-items: center; gap: 6px; padding: 8px 0; color: #333; font-size: 12px; text-decoration: none; }
-.m-me__order-icon { position: relative; display: grid; place-items: center; width: 40px; height: 40px; }
-.m-me__order-icon svg { width: 28px; height: 28px; stroke-width: 1.5; }
-.m-me__order-icon b { position: absolute; top: -2px; right: -4px; min-width: 18px; border-radius: 9px; background: var(--theme-primary); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
-
-.m-me__list { padding: 0 14px; }
-.m-me__list a { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #f0f0f0; color: #222; font-size: 14px; text-decoration: none; }
-.m-me__list a:last-child { border-bottom: 0; }
-.m-me__list a svg:first-child { width: 20px; height: 20px; color: var(--theme-primary); }
-.m-me__list a span { flex: 1; }
-.m-me__list a svg:last-child { width: 18px; height: 18px; color: #aaa; }
-
-.m-me__status { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: #888; }
-.m-me__status li { display: flex; align-items: center; gap: 8px; }
-.m-me__status svg { width: 18px; height: 18px; }
-.m-me__status .is-met { color: #1a7f4b; }
-
-.m-me__details { margin: 0; }
-.m-me__details div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
-.m-me__details div:last-child { border-bottom: 0; }
-.m-me__details dt { color: #777; }
-.m-me__details dd { margin: 0; max-width: 60%; text-align: right; word-break: break-word; }
-
-/* ---------- CART / FAVORITES / ORDERS ---------- */
-@media (max-width: 768px) {
-  /* Cart */
-  .cart-hero, .cart-hero__quote, .cart-summary__title { display: none; }
-  .cart-container { padding: 8px 10px calc(150px + env(safe-area-inset-bottom)); }
-  .cart-toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
-  .cart-toolbar__actions { display: flex; gap: 8px; }
-  .cart-toolbar__actions > * { flex: 1; justify-content: center; }
-  .cart-body { display: block; }
-  .cart-summary {
-    position: fixed; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 30;
-    padding: 10px 14px; border-radius: 16px 16px 0 0; background: #fff; box-shadow: 0 -4px 16px rgb(0 0 0 / .08);
-  }
-  .cart-summary__lines > .cart-summary__line { display: none; }
-  .cart-summary__total { display: flex; justify-content: space-between; font-size: 15px; }
-  .cart-summary__actions { display: flex; gap: 8px; margin-top: 8px; }
-  .cart-summary__btn--primary { flex: 1; justify-content: center; }
-  .cart-summary__btn--ghost span { display: none; }
-
-  /* Favorites */
-  .favorites-container { padding: 8px 10px calc(84px + env(safe-area-inset-bottom)); }
-  .favorites-hero { padding: 14px; gap: 8px; }
-  .favorites-hero__title { font-size: 22px; }
-  .favorites-hero__description { display: none; }
-  .favorites-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .favorites-card__name { font-size: 13px; }
-  .favorites-card__cta { font-size: 12px; padding: 8px; }
-
-  /* Orders (DashboardPage) */
-  .dashboard-shell { display: block; }
-  .dashboard-sidebar, .dashboard-hero__quote, .dashboard-toolbar__search { display: none; }
-  .dashboard-main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .dashboard-hero { padding: 14px; }
-  .dashboard-toolbar { padding: 8px 10px; }
-  .dashboard-toolbar__select { width: 100%; }
-  .dashboard-body { display: flex; flex-direction: column-reverse; gap: 10px; padding: 0 10px; }
-  .dashboard-summary { width: 100%; }
-  .order-card { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 12px; }
-  .order-card__thumb { width: 64px; height: 64px; }
-  .order-card__right { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid #f0f0f0; }
-  .order-card__payment { display: none; }
-  .order-card__progress { overflow-x: auto; }
-  .order-pagination { flex-direction: column; gap: 8px; }
-}
-
-/* ---------- MOBILE CHROME (top bar + bottom nav) ---------- */
-.m-top {
-  position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 4px;
-  padding: calc(8px + env(safe-area-inset-top)) 10px 8px; background: var(--theme-primary); color: #fff;
-}
-.m-top__search { flex: 1; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 10px; background: #fff; color: #888; }
-.m-top__search svg { width: 18px; height: 18px; flex: none; }
-.m-top__search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px; color: #222; }
-.m-top__btn { position: relative; display: grid; place-items: center; width: 40px; height: 40px; color: #fff; }
-.m-top__btn svg { width: 24px; height: 24px; }
-.m-top__badge { position: absolute; top: 2px; right: 0; min-width: 18px; padding: 0 4px; border-radius: 9px; background: #fff; color: var(--theme-primary); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
-.m-bottom {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: grid; grid-template-columns: repeat(4, 1fr);
-  padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid #eee;
-}
-.m-bottom__item { position: relative; display: grid; justify-items: center; gap: 2px; padding: 8px 0; color: #777; font-size: 11px; text-decoration: none; }
-.m-bottom__item svg { width: 24px; height: 24px; }
-.m-bottom__item.is-active { color: var(--theme-primary); font-weight: 600; }
-.m-bottom__badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 16px; border-radius: 8px; background: var(--theme-primary); color: #fff; font-size: 10px; line-height: 16px; text-align: center; }
-
-.m-top__avatar { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; }
-@media (max-width: 768px) {
-  /* puwang para sa fixed bottom nav, lahat ng page */
-  body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
-}
-/* src/components/mobile/mobile-pages.css
-   Mobile-only. Lahat nasa @media — hindi apektado ang desktop.
-   I-import AFTER responsive.css (hal. sa main.tsx). */
-
-/* ---------- ME / PROFILE ---------- */
-.m-me { min-height: 100dvh; background: #f5f5f5; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-.m-me__head {
-  background: linear-gradient(160deg, var(--theme-primary), color-mix(in srgb, var(--theme-primary) 70%, #000));
-  color: #fff; padding: calc(12px + env(safe-area-inset-top)) 16px 20px;
-}
-.m-me__actions { display: flex; justify-content: flex-end; gap: 6px; }
-.m-me__icon-btn { position: relative; display: grid; place-items: center; width: 40px; height: 40px; color: #fff; }
-.m-me__icon-btn svg { width: 24px; height: 24px; }
-.m-me__dot { position: absolute; top: 0; right: -2px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: #fff; color: var(--theme-primary); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
-.m-me__user { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
-.m-me__avatar { position: relative; flex: none; width: 72px; height: 72px; }
-.m-me__avatar-img { width: 100%; height: 100%; overflow: hidden; border-radius: 50%; border: 3px solid #fff; background: #fff; }
-.m-me__avatar-img > * { width: 100% !important; height: 100% !important; }
-.m-me__avatar-img img { display: block; width: 100% !important; height: 100% !important; max-width: none; object-fit: cover; }
-.m-me__avatar-btn { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid #fff; border-radius: 50%; background: #222; color: #fff; }
-.m-me__avatar-btn svg { width: 13px; height: 13px; }
-.m-me__who { min-width: 0; }
-.m-me__who h1 { margin: 0; font-size: 20px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.m-me__who p { margin: 2px 0 0; font-size: 13px; opacity: .9; }
-
-.m-me__card { margin: 10px 10px 0; padding: 4px 14px 12px; border-radius: 12px; background: #fff; }
-.m-me__card-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 0 8px; color: inherit; text-decoration: none; }
-.m-me__card-head h2 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; }
-.m-me__card-head h2 svg { width: 18px; height: 18px; }
-.m-me__card-head > span { display: flex; align-items: center; font-size: 12px; color: #777; }
-.m-me__card-head > span svg { width: 16px; height: 16px; }
-
-.m-me__orders { display: grid; grid-template-columns: repeat(4, 1fr); }
-.m-me__order { display: grid; justify-items: center; gap: 6px; padding: 8px 0; color: #333; font-size: 12px; text-decoration: none; }
-.m-me__order-icon { position: relative; display: grid; place-items: center; width: 40px; height: 40px; }
-.m-me__order-icon svg { width: 28px; height: 28px; stroke-width: 1.5; }
-.m-me__order-icon b { position: absolute; top: -2px; right: -4px; min-width: 18px; border-radius: 9px; background: var(--theme-primary); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
-
-.m-me__list { padding: 0 14px; }
-.m-me__list a { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #f0f0f0; color: #222; font-size: 14px; text-decoration: none; }
-.m-me__list a:last-child { border-bottom: 0; }
-.m-me__list a svg:first-child { width: 20px; height: 20px; color: var(--theme-primary); }
-.m-me__list a span { flex: 1; }
-.m-me__list a svg:last-child { width: 18px; height: 18px; color: #aaa; }
-
-.m-me__status { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: #888; }
-.m-me__status li { display: flex; align-items: center; gap: 8px; }
-.m-me__status svg { width: 18px; height: 18px; }
-.m-me__status .is-met { color: #1a7f4b; }
-
-.m-me__details { margin: 0; }
-.m-me__details div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
-.m-me__details div:last-child { border-bottom: 0; }
-.m-me__details dt { color: #777; }
-.m-me__details dd { margin: 0; max-width: 60%; text-align: right; word-break: break-word; }
-
-/* ---------- CART / FAVORITES / ORDERS ---------- */
-@media (max-width: 768px) {
-  /* Cart */
-  .cart-hero, .cart-hero__quote, .cart-summary__title { display: none; }
-  .cart-container { padding: 8px 10px calc(150px + env(safe-area-inset-bottom)); }
-  .cart-toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
-  .cart-toolbar__actions { display: flex; gap: 8px; }
-  .cart-toolbar__actions > * { flex: 1; justify-content: center; }
-  .cart-body { display: block; }
-  .cart-summary {
-    position: fixed; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 30;
-    padding: 10px 14px; border-radius: 16px 16px 0 0; background: #fff; box-shadow: 0 -4px 16px rgb(0 0 0 / .08);
-  }
-  .cart-summary__lines > .cart-summary__line { display: none; }
-  .cart-summary__total { display: flex; justify-content: space-between; font-size: 15px; }
-  .cart-summary__actions { display: flex; gap: 8px; margin-top: 8px; }
-  .cart-summary__btn--primary { flex: 1; justify-content: center; }
-  .cart-summary__btn--ghost span { display: none; }
-
-  /* Favorites */
-  .favorites-container { padding: 8px 10px calc(84px + env(safe-area-inset-bottom)); }
-  .favorites-hero { padding: 14px; gap: 8px; }
-  .favorites-hero__title { font-size: 22px; }
-  .favorites-hero__description { display: none; }
-  .favorites-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .favorites-card__name { font-size: 13px; }
-  .favorites-card__cta { font-size: 12px; padding: 8px; }
-
-  /* Orders (DashboardPage) */
-  .dashboard-shell { display: block; }
-  .dashboard-sidebar, .dashboard-hero__quote, .dashboard-toolbar__search { display: none; }
-  .dashboard-main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .dashboard-hero { padding: 14px; }
-  .dashboard-toolbar { padding: 8px 10px; }
-  .dashboard-toolbar__select { width: 100%; }
-  .dashboard-body { display: flex; flex-direction: column-reverse; gap: 10px; padding: 0 10px; }
-  .dashboard-summary { width: 100%; }
-  .order-card { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 12px; }
-  .order-card__thumb { width: 64px; height: 64px; }
-  .order-card__right { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid #f0f0f0; }
-  .order-card__payment { display: none; }
-  .order-card__progress { overflow-x: auto; }
-  .order-pagination { flex-direction: column; gap: 8px; }
-}
-
-/* ---------- MobileHome search summary + top bar input ---------- */
-.m-feed__search { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 12px 0; padding: 8px 12px; border-radius: 10px; background: rgb(0 0 0 / .05); font-size: 13px; }
-.m-feed__search button { display: grid; place-items: center; width: 28px; height: 28px; border: 0; background: transparent; color: inherit; }
-.m-feed__search svg { width: 16px; height: 16px; }
-.m-topbar .m-topbar__input { padding-left: 44px; }
-
-/* ---------- ME PAGE: overrides (mas mataas na specificity kaysa global styles) ---------- */
-.m-me .m-me__head { padding-top: 12px; }
 .m-me .m-me__head h1,
-.m-me .m-me__head p { color: #fff; }
-.m-me .m-me__head h1 { font-size: 20px; margin: 0; }
-.m-me .m-me__head p { opacity: .9; }
-.m-me .m-me__icon-btn svg { fill: none; stroke: currentColor; }
-.m-me .m-me__avatar-btn { box-sizing: border-box; width: 26px; min-width: 26px; height: 26px; min-height: 26px; padding: 0; border-radius: 50%; line-height: 0; }
-.m-me .m-me__status { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 0 0 4px; margin: 0; list-style: none; }
-.m-me .m-me__status li { display: flex; flex-direction: row; align-items: center; gap: 8px; margin: 0; padding: 0; }
-.m-me .m-me__status li svg { flex: none; }
-.m-me .m-me__list a, .m-me .m-me__order { color: #222; }
+.m-me .m-me__head p {
+  color: var(--m-on-brand);
+}
 
-/* ---------- Walang footer sa mobile ---------- */
-@media (max-width: 768px) {
+.m-me .m-me__head h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m-me .m-me__head p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.m-me__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.m-me__icon-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--m-on-brand);
+}
+
+.m-me .m-me__icon-btn svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+}
+
+.m-me__dot {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--m-on-brand);
+  color: var(--theme-primary);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.m-me__user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.m-me__avatar {
+  position: relative;
+  flex: none;
+  width: 72px;
+  height: 72px;
+}
+
+.m-me__avatar-img {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 3px solid var(--m-on-brand);
+  background: var(--m-card);
+}
+
+.m-me__avatar-img > * {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.m-me__avatar-img img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+  object-fit: cover;
+}
+
+/* min-height needs !important: global `button { min-height: 44px !important }`
+   was stretching this 26px badge into an oval. */
+.m-me .m-me__avatar-btn {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  min-height: 26px !important;
+  padding: 0;
+  border: 2px solid var(--m-on-brand);
+  border-radius: 50%;
+  background: var(--m-ink);
+  color: var(--m-on-brand);
+  line-height: 0;
+}
+
+.m-me__avatar-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.m-me__who {
+  min-width: 0;
+}
+
+.m-me__card {
+  margin: 10px 10px 0;
+  padding: 4px 14px 12px;
+  border-radius: 12px;
+  background: var(--m-card);
+}
+
+.m-me__card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.m-me__card-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.m-me__card-head h2 svg {
+  width: 18px;
+  height: 18px;
+}
+
+.m-me__card-head > span {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: var(--m-mute);
+}
+
+.m-me__card-head > span svg {
+  width: 16px;
+  height: 16px;
+}
+
+.m-me__orders {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.m-me .m-me__order {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  color: var(--m-ink);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.m-me__order-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.m-me__order-icon svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.5;
+}
+
+.m-me__order-icon b {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  min-width: 18px;
+  border-radius: 9px;
+  background: var(--theme-primary);
+  color: var(--m-on-brand);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.m-me__list {
+  padding: 0 14px;
+}
+
+.m-me .m-me__list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--m-hair);
+  color: var(--m-ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.m-me .m-me__list a:last-child {
+  border-bottom: 0;
+}
+
+.m-me__list a svg:first-child {
+  width: 20px;
+  height: 20px;
+  color: var(--theme-primary);
+}
+
+.m-me__list a span {
+  flex: 1;
+}
+
+.m-me__list a svg:last-child {
+  width: 18px;
+  height: 18px;
+  color: var(--m-faint);
+}
+
+.m-me .m-me__status {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  font-size: 13px;
+  color: var(--m-mute);
+}
+
+.m-me .m-me__status li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.m-me .m-me__status li svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.m-me__status .is-met {
+  color: var(--m-ok);
+}
+
+.m-me__details {
+  margin: 0;
+}
+
+.m-me__details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--m-hair);
+  font-size: 13px;
+}
+
+.m-me__details div:last-child {
+  border-bottom: 0;
+}
+
+.m-me__details dt {
+  color: var(--m-mute);
+}
+
+.m-me__details dd {
+  margin: 0;
+  max-width: 60%;
+  text-align: right;
+  word-break: break-word;
+}
+
+/* ============================================================
+   CART / FAVORITES / ORDERS — mobile extras
+   Breakpoint is 767px (was 768px) so it matches responsive.css.
+   ============================================================ */
+
+@media (max-width: 767px) {
+
+  /* Cart */
+  .cart-hero,
+  .cart-hero__quote,
+  .cart-summary__title {
+    display: none;
+  }
+
+  .cart-body {
+    display: block;
+  }
+
+  .cart-summary__lines > .cart-summary__line {
+    display: none;
+  }
+
+  .cart-summary__total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+  }
+
+  .cart-summary__actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .cart-summary__btn--primary {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .cart-summary__btn--ghost span {
+    display: none;
+  }
+
+  /* Favorites */
+  .favorites-container { padding: 8px 10px calc(84px + env(safe-area-inset-bottom)); }
+  .favorites-hero { padding: 14px; gap: 8px; }
+  .favorites-hero__title { font-size: 22px; }
+  .favorites-hero__description { display: none; }
+  .favorites-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .favorites-card__name { font-size: 13px; }
+  .favorites-card__cta { font-size: 12px; padding: 8px; }
+
+  /* Orders (DashboardPage) */
+  .dashboard-shell { display: block; }
+  .dashboard-sidebar,
+  .dashboard-hero__quote,
+  .dashboard-toolbar__search { display: none; }
+  .dashboard-main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .dashboard-hero { padding: 14px; }
+  .dashboard-toolbar { padding: 8px 10px; }
+  .dashboard-toolbar__select { width: 100%; }
+  .dashboard-body { display: flex; flex-direction: column-reverse; gap: 10px; padding: 0 10px; }
+  .dashboard-summary { width: 100%; }
+  .order-card { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 12px; }
+  .order-card__thumb { width: 64px; height: 64px; }
+  .order-card__right {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--m-hair);
+  }
+  .order-card__payment { display: none; }
+  .order-card__progress { overflow-x: auto; }
+  .order-pagination { flex-direction: column; gap: 8px; }
+
+  /* Room for the fixed bottom nav on every page */
+  body {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom));
+  }
+
+  /* No footer on mobile (replaces the broken, duplicate rule in responsive.css) */
   .site-footer,
   .footer,
   [class*="site-footer"],
@@ -4008,4 +3558,135 @@ s
   main ~ footer {
     display: none !important;
   }
+}
+
+/* ============================================================
+   LEGACY CHROME — .m-top / .m-bottom
+   Older top bar + bottom nav. responsive.css now ships .m-topbar and
+   .mobile-bottom-nav. If a search for `m-top__` and `m-bottom` in src/
+   finds nothing, delete this whole block.
+   ============================================================ */
+
+.m-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+  background: var(--theme-primary);
+  color: var(--m-on-brand);
+}
+
+.m-top__search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--m-card);
+  color: var(--m-mute);
+}
+
+.m-top__search svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.m-top__search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+  color: var(--m-ink);
+}
+
+.m-top__btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--m-on-brand);
+}
+
+.m-top__btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+.m-top__badge {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--m-on-brand);
+  color: var(--theme-primary);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.m-top__avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--m-on-brand);
+  object-fit: cover;
+}
+
+.m-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--m-card);
+  border-top: 1px solid var(--m-hair);
+}
+
+.m-bottom__item {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 0;
+  color: var(--m-mute);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.m-bottom__item svg {
+  width: 24px;
+  height: 24px;
+}
+
+.m-bottom__item.is-active {
+  color: var(--theme-primary);
+  font-weight: 600;
+}
+
+.m-bottom__badge {
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 6px);
+  min-width: 16px;
+  border-radius: 8px;
+  background: var(--theme-primary);
+  color: var(--m-on-brand);
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
 }
