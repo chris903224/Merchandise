@@ -92,19 +92,19 @@ export default function OrganizationLayout() {
     return null; // Ipapasa na lang sa useEffect ang redirect
   }
 
-  return (
-    <div className="org-shell org-compact">
-      <OrgSidebar session={session} />
-      
-      <main className="org-main">
-        <OrgTopbar session={session} />
-        <div className="org-content">
-          <Outlet />
-        </div>
-      </main>
+    return (
+      <div className="org-shell org-compact">
+        <OrgSidebar session={session} />
+        
+        <main className="org-main">
+          <OrgTopbar session={session} />
+          <div className="org-content">
+            <Outlet />
+          </div>
+        </main>
 
-      {themeOpen && <ThemeModal />}
-      {langOpen && <LanguageModal />}
-    </div>
-  );
-}
+        {themeOpen && <ThemeModal />}
+        {langOpen && <LanguageModal />}
+      </div>
+    );
+  } 

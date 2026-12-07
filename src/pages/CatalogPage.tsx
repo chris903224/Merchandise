@@ -1,4 +1,5 @@
 // src/pages/CatalogPage.tsx
+// ✅ Desktop lang. Mobile → redirect sa home (MobileHome na ang feed).
 
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -14,7 +15,6 @@ import {
   Store,
   ChevronLeft,
   ChevronRight,
-  SlidersHorizontal,
   X,
   Lock,
 } from 'lucide-react';
@@ -23,8 +23,7 @@ import { useToast } from '../toast';
 import { useNotificationStore } from '../store/notificationStore';
 import { useFavoritesStore } from '../store/favoritesStore';
 import ProductImage from '../components/ProductImage';
-import MobileFilterDrawer from '../components/catalog/MobileFilterDrawer';
-import MobileProductCard from '../components/catalog/MobileProductCard';
+import useIsMobile from '../hooks/useIsMobile';
 import { formatPrice, getStockBadge } from '../services';
 import { createNotification } from '../services/notifications';
 import { canUserOrderProduct } from '../utils/restrictions';
@@ -47,6 +46,7 @@ const categoryIcons: Record<string, typeof Grid2x2> = {
 export default function CatalogPage() {
   const products = useProducts();
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [searchParams, setSearchParams] = useSearchParams();
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -62,15 +62,11 @@ export default function CatalogPage() {
   const [currentPage, setCurrentPage] = useState(
     Number(searchParams.get('page')) || 1,
   );
-  const [showFilterDrawer, setShowFilterDrawer] = useState(false);
 
   const { session } = useApp();
-  const toast = useToast();
 
-  /* ✅ Global favorites store */
-  const favIds = useFavoritesStore((s) => s.favIds);
+  /* ✅ Global favorites store — isang load lang bawat page, hindi bawat card */
   const loadFavorites = useFavoritesStore((s) => s.loadFavorites);
-  const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
 
   useEffect(() => {
     if (session?.id) {
@@ -83,6 +79,17 @@ export default function CatalogPage() {
       useFavoritesStore.getState().clearFavorites();
     }
   }, [session?.id]);
+
+  /* ✅ MOBILE → HOME (may existing na MobileHome feed) */
+  useEffect(() => {
+    if (isMobile) {
+      const search = getUrlSearchTerm();
+      navigate(search ? `/?search=${encodeURIComponent(search)}` : '/', {
+        replace: true,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMobile, navigate]);
 
   /* SYNC MULA URL */
   useEffect(() => {
@@ -147,19 +154,6 @@ export default function CatalogPage() {
 
   const goToProduct = (product: Product) => {
     navigate(`/products/${encodeURIComponent(product.id)}`);
-  };
-
-  /* ✅ Mobile favorite toggle — gamitin ang global store */
-  const handleMobileFav = async (product: Product) => {
-    if (!session?.id) {
-      toast('Please sign in to add favorites.', 'warning');
-      return;
-    }
-    try {
-      await toggleFavorite(session.id, product.id);
-    } catch {
-      toast('Failed to update favorites.', 'danger');
-    }
   };
 
   /* CATEGORIES LIST */
@@ -238,152 +232,12 @@ export default function CatalogPage() {
     setSort('featured');
   };
 
+  // Habang nagre-redirect ang mobile, huwag mag-render ng desktop UI
+  if (isMobile) return null;
+
   return (
     <main className="catalog-page">
       <div className="catalog-container">
-        {/* MOBILE TOOLBAR */}
-        <div className="mobile-only mobile-catalog-toolbar">
-          <div className="mobile-catalog-search">
-            <Search className="react-icon" aria-hidden="true" />
-            <input
-              type="search"
-              placeholder="Search products..."
-              value={query}
-              onChange={(e) => handleSearchChange(e.target.value)}
-              aria-label="Search products"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={handleClearSearch}
-                aria-label="Clear search"
-              >
-                <X className="react-icon" />
-              </button>
-            )}
-          </div>
-
-          <button
-            type="button"
-            className="mobile-catalog-filter-btn"
-            onClick={() => setShowFilterDrawer(true)}
-            aria-label="Open filters"
-          >
-            <SlidersHorizontal className="react-icon" />
-          </button>
-        </div>
-
-        {/* MOBILE CATEGORY CHIPS */}
-        <div className="mobile-only mobile-catalog-chips">
-          {categoryList.map((cat) => (
-            <button
-              key={cat.value}
-              type="button"
-              className={`mobile-catalog-chip ${
-                category === cat.value ? 'is-active' : ''
-              }`}
-              onClick={() => handleCategoryChange(cat.value)}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-
-        {/* MOBILE RESULTS COUNT */}
-        <div className="mobile-only mobile-catalog-meta">
-          {filtered.length === 0
-            ? 'No results'
-            : (
-              <>
-                Showing <strong>{rangeStart}–{rangeEnd}</strong> of{' '}
-                <strong>{filtered.length}</strong> item
-                {filtered.length === 1 ? '' : 's'}
-              </>
-            )}
-        </div>
-
-        {/* MOBILE PRODUCT GRID */}
-        {filtered.length > 0 && (
-          <div className="mobile-only mobile-catalog-grid">
-            {paginatedItems.map((product) => (
-              <MobileProductCard
-                key={product.id}
-                product={product}
-                isFav={favIds.has(product.id)}
-                onToggleFav={handleMobileFav}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* MOBILE PAGINATION */}
-        {filtered.length > ITEMS_PER_PAGE && (
-          <div className="mobile-only mobile-catalog-pagination">
-            <button
-              type="button"
-              className="mobile-catalog-pagination__btn"
-              onClick={() => handlePageChange(safePage - 1)}
-              disabled={safePage <= 1}
-              aria-label="Previous page"
-            >
-              <ChevronLeft className="react-icon" />
-            </button>
-
-            <span className="mobile-catalog-pagination__label">
-              Page <strong>{safePage}</strong> of <strong>{totalPages}</strong>
-            </span>
-
-            <button
-              type="button"
-              className="mobile-catalog-pagination__btn"
-              onClick={() => handlePageChange(safePage + 1)}
-              disabled={safePage >= totalPages}
-              aria-label="Next page"
-            >
-              <ChevronRight className="react-icon" />
-            </button>
-          </div>
-        )}
-
-        {/* MOBILE EMPTY STATE */}
-        {filtered.length === 0 && (
-          <div className="mobile-only mobile-catalog-empty">
-            <PackageX className="react-icon" />
-            <h2>
-              {query ? `No results for "${query}"` : 'No merchandise found'}
-            </h2>
-            <p>
-              {query
-                ? 'Try a different search term or clear the search.'
-                : 'Try another search term or adjust the availability filters.'}
-            </p>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                className="mobile-catalog-empty__cta"
-                onClick={handleResetAll}
-              >
-                Clear all filters
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* MOBILE FILTER DRAWER */}
-        <MobileFilterDrawer
-          isOpen={showFilterDrawer}
-          onClose={() => setShowFilterDrawer(false)}
-          categories={categoryList}
-          selectedCategory={category}
-          onCategoryChange={handleCategoryChange}
-          stock={stock}
-          onStockChange={setStock}
-          sort={sort}
-          onSortChange={setSort}
-          onReset={handleResetAll}
-          onApply={() => setShowFilterDrawer(false)}
-        />
-
         {/* DESKTOP — HERO */}
         <header className="catalog-hero desktop-only">
           <div className="catalog-hero__copy">
@@ -521,10 +375,7 @@ export default function CatalogPage() {
                         onClick={() => handleCategoryChange(cat.value)}
                       >
                         <span className="catalog-category__icon">
-                          <Icon
-                            className="react-icon"
-                            aria-hidden="true"
-                          />
+                          <Icon className="react-icon" aria-hidden="true" />
                         </span>
                         <span className="catalog-category__label">
                           {cat.label}
@@ -609,29 +460,25 @@ export default function CatalogPage() {
                   disabled={safePage <= 1}
                   aria-label="Previous page"
                 >
-                  <ChevronLeft
-                    className="react-icon"
-                    aria-hidden="true"
-                  />
+                  <ChevronLeft className="react-icon" aria-hidden="true" />
                 </button>
 
-                {Array.from(
-                  { length: totalPages },
-                  (_, i) => i + 1,
-                ).map((page) => (
-                  <button
-                    key={page}
-                    type="button"
-                    className={`catalog-pagination__btn ${
-                      page === safePage ? 'is-active' : ''
-                    }`}
-                    onClick={() => handlePageChange(page)}
-                    aria-label={`Page ${page}`}
-                    aria-current={page === safePage ? 'page' : undefined}
-                  >
-                    {page}
-                  </button>
-                ))}
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                  (page) => (
+                    <button
+                      key={page}
+                      type="button"
+                      className={`catalog-pagination__btn ${
+                        page === safePage ? 'is-active' : ''
+                      }`}
+                      onClick={() => handlePageChange(page)}
+                      aria-label={`Page ${page}`}
+                      aria-current={page === safePage ? 'page' : undefined}
+                    >
+                      {page}
+                    </button>
+                  ),
+                )}
 
                 <button
                   type="button"
@@ -640,10 +487,7 @@ export default function CatalogPage() {
                   disabled={safePage >= totalPages}
                   aria-label="Next page"
                 >
-                  <ChevronRight
-                    className="react-icon"
-                    aria-hidden="true"
-                  />
+                  <ChevronRight className="react-icon" aria-hidden="true" />
                 </button>
               </div>
             )}
@@ -655,7 +499,7 @@ export default function CatalogPage() {
 }
 
 /* ============================================
-   PRODUCT CARD — desktop
+  PRODUCT CARD — desktop
 ============================================ */
 function ProductCard({
   product,

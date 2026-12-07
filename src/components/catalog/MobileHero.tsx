@@ -1,13 +1,8 @@
-// src/components/home/MobileHero.tsx
-// ✅ TikTok Shop style hero card
+// src/components/catalog/MobileHero.tsx
+// ✅ TikTok Shop style hero card (walang props)
 
 import { Link } from 'react-router-dom';
-import {
-  ArrowUpRight,
-  Package,
-  ShieldCheck,
-  Timer,
-} from 'lucide-react';
+import { ArrowUpRight, Package, ShieldCheck, Timer } from 'lucide-react';
 
 export default function MobileHero() {
   return (
