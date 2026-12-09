@@ -1,0 +1,96 @@
+/* ============================================================
+   SMALL PHONES — 480px (one block; was two)
+   ============================================================ */
+
+@media (max-width: 480px) {
+  .auth-brand__logo { width: 30px !important; height: 30px !important; }
+  .auth-brand__name { font-size: 13px !important; }
+
+  .auth-experience__content > * { padding: 18px 14px !important; }
+  .auth-section-heading h2 { font-size: 19px !important; }
+  .auth-card__title { font-size: 22px !important; }
+
+  .auth-input {
+    padding: 13px 14px 13px 42px !important;
+    font-size: 14.5px !important;
+  }
+
+  .auth-input--otp { font-size: 18px !important; }
+
+  .auth-submit {
+    padding: 15px 20px !important;
+    font-size: 14.5px !important;
+    min-height: 50px !important;
+  }
+
+  .auth-marquee__card { width: 120px !important; height: 160px !important; }
+
+  .product-grid,
+  .arrivals-grid,
+  .favorites-grid,
+  .home-cards,
+  .home-cards--best,
+  .mobile-catalog-grid {
+    gap: 8px !important;
+  }
+
+  .product-card__media,
+  .home-card__media {
+    min-height: 140px;
+  }
+
+  .product-card__name,
+  .home-card__name,
+  .mobile-product-card__name {
+    font-size: 12px !important;
+  }
+
+  .product-card__price,
+  .home-card__price,
+  .mobile-product-card__price {
+    font-size: 14px !important;
+  }
+
+  .dashboard-stats-grid,
+  .stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dashboard-profile-card { padding: 1rem; }
+
+  .dashboard-avatar-wrapper,
+  .dashboard-avatar-wrapper > div,
+  .dashboard-avatar-wrapper > img {
+    width: 64px !important;
+    height: 64px !important;
+  }
+
+  .dashboard-user-name { font-size: 18px !important; }
+
+  .dashboard-user-details {
+    flex-direction: column;
+    gap: 0.35rem;
+    align-items: center;
+  }
+
+  .dashboard-quick-buttons {
+    flex-direction: column;
+  }
+
+  .dashboard-quick-buttons .button {
+    width: 100%;
+  }
+
+  .mobile-hero { padding: 24px 16px 20px; min-height: 280px; }
+  .mobile-hero__title { font-size: 28px; }
+  .mobile-hero__desc { font-size: 13px; }
+
+  .mobile-cart-item {
+    grid-template-columns: 20px 72px 1fr !important;
+    padding: 10px !important;
+  }
+
+  .mobile-cart-item__media { width: 72px !important; height: 72px !important; }
+  .mobile-cart-item__name { font-size: 13px !important; }
+  .mobile-cart-item__price { font-size: 14px !important; }
+}

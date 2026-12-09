@@ -1,7 +1,7 @@
 // src/components/catalog/MobileProfileHub.tsx
 // Mobile-only "Me" page (Shopee-style layout, SJCM theme). Desktop ProfilePage untouched.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Settings,
@@ -15,6 +15,9 @@ import {
   Pencil,
   LifeBuoy,
   ShieldCheck,
+  Palette,
+  ImagePlus,
+  Loader2,
 } from 'lucide-react';
 import ProfilePicture from '../ProfilePicture';
 import { fetchOrders } from '../../services/orders';
@@ -29,6 +32,14 @@ interface Props {
   profilePicture: string | null;
   isUploading: boolean;
   onChangePhoto: () => void;
+  /** Cover photo. All optional. The button is ALWAYS visible:
+   *  - onCoverSelected(file): parent uploads the chosen file (reuse the desktop upload fn)
+   *  - onChangeCover(): alternative, if the parent already owns a hidden file input
+   *  Without either, the picked image is only previewed locally. */
+  coverPhoto?: string | null;
+  isUploadingCover?: boolean;
+  onCoverSelected?: (file: File) => void;
+  onChangeCover?: () => void;
   details: { label: string; value: string; locked?: boolean }[];
   statusChecks: { label: string; met: boolean }[];
 }
@@ -42,6 +53,47 @@ const orderTabs = [
 
 export default function MobileProfileHub(p: Props) {
   const [counts, setCounts] = useState<Record<string, number>>({});
+  const [coverFailed, setCoverFailed] = useState(false);
+  const [localCover, setLocalCover] = useState<string | null>(null);
+  const [coverError, setCoverError] = useState('');
+  const coverInput = useRef<HTMLInputElement>(null);
+
+  // A new cover URL from the parent (after upload) replaces the local preview.
+  useEffect(() => {
+    setCoverFailed(false);
+    setLocalCover(null);
+  }, [p.coverPhoto]);
+
+  // Free the preview blob when it is replaced or the page unmounts.
+  useEffect(() => {
+    return () => {
+      if (localCover) URL.revokeObjectURL(localCover);
+    };
+  }, [localCover]);
+
+  const openCoverPicker = () => {
+    setCoverError('');
+    if (p.onChangeCover) p.onChangeCover();
+    else coverInput.current?.click();
+  };
+
+  const onCoverFile = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setCoverError('Please choose an image file.');
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setCoverError('Image is too large. Max 8 MB.');
+      return;
+    }
+    setCoverError('');
+    setCoverFailed(false);
+    setLocalCover(URL.createObjectURL(file));
+    p.onCoverSelected?.(file);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -61,20 +113,71 @@ export default function MobileProfileHub(p: Props) {
     };
   }, [p.userId]);
 
+  const metCount = p.statusChecks.filter((c) => c.met).length;
+  const totalChecks = p.statusChecks.length;
+  const nextCheck = p.statusChecks.find((c) => !c.met);
+
+  const coverSrc = localCover ?? p.coverPhoto ?? null;
+  const hasCover = !!coverSrc && !coverFailed;
+
   return (
     <div className="m-me">
-      {/* HEADER — settings nasa taas, tulad ng Shopee. Cart/search: nasa MobileTopBar na */}
+      {/* COVER + IDENTITY */}
       <header className="m-me__head">
-        <div className="m-me__actions">
+        <div
+          className={`m-me__cover${hasCover ? '' : ' m-me__cover--auto'}`}
+          aria-busy={p.isUploadingCover || undefined}
+        >
+          {hasCover && (
+            <img
+              className="m-me__cover-img"
+              src={coverSrc as string}
+              alt=""
+              decoding="async"
+              onError={() => setCoverFailed(true)}
+            />
+          )}
+
+          <button
+            type="button"
+            className="m-me__cover-btn"
+            onClick={openCoverPicker}
+            disabled={p.isUploadingCover}
+            aria-label={hasCover ? 'Change cover photo' : 'Add cover photo'}
+          >
+            <ImagePlus aria-hidden="true" />
+            <span>{hasCover ? 'Edit cover' : 'Add cover photo'}</span>
+          </button>
+          <input
+            ref={coverInput}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={onCoverFile}
+          />
+
           <Link to="/settings" aria-label="Settings" className="m-me__icon-btn">
             <Settings aria-hidden="true" />
           </Link>
+
+          {coverError && (
+            <p className="m-me__cover-error" role="alert">
+              {coverError}
+            </p>
+          )}
+
+          {p.isUploadingCover && (
+            <div className="m-me__cover-busy" role="status">
+              <Loader2 aria-hidden="true" />
+              <span>Uploading cover</span>
+            </div>
+          )}
         </div>
 
         <div className="m-me__user">
           <div className="m-me__avatar">
             <div className="m-me__avatar-img">
-              <ProfilePicture name={p.name} imageUrl={p.profilePicture} size="xl" bordered />
+              <ProfilePicture name={p.name} imageUrl={p.profilePicture} size="xl" />
             </div>
             <button
               type="button"
@@ -86,16 +189,57 @@ export default function MobileProfileHub(p: Props) {
               <Camera aria-hidden="true" />
             </button>
           </div>
+
           <div className="m-me__who">
             <h1>{p.name}</h1>
-            <p>
-              {p.role}
-              {p.organization ? ` · ${p.organization}` : ''}
-            </p>
-            <p>@{p.username}</p>
+            <div className="m-me__meta">
+              {p.role && <span className="m-me__role">{p.role}</span>}
+              <span className="m-me__handle">@{p.username}</span>
+            </div>
+            {p.organization && <p className="m-me__org">{p.organization}</p>}
           </div>
         </div>
+
+        <div className="m-me__cta-row">
+          <Link to="/settings?tab=profile" className="m-me__cta">
+            <Pencil aria-hidden="true" />
+            <span>Edit profile</span>
+          </Link>
+          <Link
+            to="/settings?tab=themes"
+            className="m-me__cta m-me__cta--ghost"
+            aria-label="Themes and appearance"
+          >
+            <Palette aria-hidden="true" />
+            <span>Themes</span>
+          </Link>
+        </div>
       </header>
+
+      {/* PROFILE STRENGTH — real data from statusChecks */}
+      {totalChecks > 0 && (
+        <section className="m-me__card m-me__strength" aria-label="Account completion">
+          <div className="m-me__strength-top">
+            <h2>
+              <ShieldCheck aria-hidden="true" /> Account setup
+            </h2>
+            <strong>
+              {metCount}/{totalChecks}
+            </strong>
+          </div>
+          <div
+            className="m-me__bar"
+            role="progressbar"
+            aria-label="Account setup progress"
+            aria-valuemin={0}
+            aria-valuemax={totalChecks}
+            aria-valuenow={metCount}
+          >
+            <i style={{ transform: `scaleX(${metCount / totalChecks})` }} />
+          </div>
+          <p>{nextCheck ? `Next: ${nextCheck.label}` : 'All set. Your account is complete.'}</p>
+        </section>
+      )}
 
       {/* MY ORDERS */}
       <section className="m-me__card">
@@ -125,11 +269,25 @@ export default function MobileProfileHub(p: Props) {
           <span>My Favorites</span>
           <ChevronRight aria-hidden="true" />
         </Link>
+
+        <Link to="/settings?tab=themes">
+          <Palette aria-hidden="true" />
+          <span>Themes &amp; Appearance</span>
+          <ChevronRight aria-hidden="true" />
+        </Link>
+
         <Link to="/settings">
+          <Settings aria-hidden="true" />
+          <span>App Settings</span>
+          <ChevronRight aria-hidden="true" />
+        </Link>
+
+        <Link to="/settings?tab=profile">
           <Pencil aria-hidden="true" />
           <span>Edit profile &amp; password</span>
           <ChevronRight aria-hidden="true" />
         </Link>
+
         <a href="mailto:suppliesjc@gmail.com">
           <LifeBuoy aria-hidden="true" />
           <span>Help &amp; Support</span>

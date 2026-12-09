@@ -1,0 +1,46 @@
+/* ============================================================
+HELPERS
+============================================================ */
+.mobile-only { display: none; }
+.desktop-only { display: block; }
+@media (max-width: 767px) {
+  .mobile-only { display: block; }
+  .desktop-only { display: none !important; }
+}
+
+/* ============================================================
+MOBILE TOKENS (mapped to --theme-* so all 10 themes work)
+============================================================ */
+:root {
+  --m-surface: var(--theme-surface);
+  --m-field: var(--theme-surface-2);
+  --m-text: var(--theme-text);
+  --m-muted: var(--theme-text-muted);
+  --m-border: var(--theme-border);
+  --m-accent: var(--theme-primary);
+  --m-on-accent: var(--theme-on-primary);
+  --m-danger: var(--theme-danger);
+  --m-on-danger: var(--theme-on-danger);
+  
+  /* Fixed light palette used by mobile-pages.css.
+     To theme those screens, remap these to --theme-* tokens. */
+  --m-card: #fff;
+  --m-page: #f5f5f5;
+  --m-ink: #222;
+  --m-mute: #777;
+  --m-faint: #aaa;
+  --m-hair: #f0f0f0;
+  --m-on-brand: #fff;
+  --m-ok: #1a7f4b;
+  
+  --m-topbar-h: 60px;
+  --m-chips-h: 65px;  /* 44 chip + 20 padding + 1 border */
+  --m-nav-h: 68px;
+  --m-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Desktop: hide mobile chrome */
+.m-topbar,
+.mobile-bottom-nav {
+  display: none;
+}

@@ -1,6 +1,6 @@
 // src/pages/SettingsPage.tsx
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   User, Shield, Bell, Palette, Lock as LockIcon, Mail, Calendar, MapPin, Home, Globe, Trash2, AlertTriangle, Save, Camera, Pencil, ChevronRight, LifeBuoy, Eye, EyeOff, Store, Package, ShoppingCart, Check, Phone, X, Building2, DoorOpen, Loader2, BookOpen, GraduationCap, Hash,
@@ -138,28 +138,50 @@ export default function SettingsPage() {
   const [draftNotes, setDraftNotes] = useState(shippingNotes);
   const [isSavingAddress, setIsSavingAddress] = useState(false);
 
+  // ✅ Ref to track if user just uploaded a new picture (prevents DB fetch from overriding)
+  const justUploadedPictureRef = useRef(false);
+
   const availableDraftRooms = draftBuilding && roomConfig[draftBuilding] 
     ? generateAllRooms(roomConfig[draftBuilding]) 
     : [];
 
+  // ✅ FIX #1: Split into two effects — basic session sync (by user id only)
   useEffect(() => {
     if (!session) { navigate('/dashboard'); return; }
 
     setFullName(session.name || '');
     setEmail(session.email || '');
     setStudentId(session.idNumber || '');
-    setProfilePicture(session.profilePicture || null);
 
     if ((session as any).course) setCourseStrand((session as any).course);
     if ((session as any).yearLevel) setYearLevel((session as any).yearLevel);
     if ((session as any).dateOfBirth) setDob((session as any).dateOfBirth);
     if ((session as any).phone) setPhone(formatPhoneNumber((session as any).phone));
+  }, [session?.id, navigate]); // ✅ Only re-run when user changes
+
+  // ✅ FIX #2: Profile picture + async profile load — separate effect
+  useEffect(() => {
+    if (!session?.id) return;
+
+    // Reset the upload flag when user changes
+    justUploadedPictureRef.current = false;
 
     const loadProfile = async () => {
       setIsLoadingProfile(true);
       try {
         const { avatar_url } = await fetchProfileImages(session.id);
-        if (avatar_url) setProfilePicture(avatar_url);
+
+        // ✅ FIX #3: Only use DB avatar if user hasn't just uploaded a new one,
+        // and prioritize session picture over DB
+        if (!justUploadedPictureRef.current) {
+          if (session.profilePicture) {
+            setProfilePicture(session.profilePicture);
+          } else if (avatar_url) {
+            setProfilePicture(avatar_url);
+          } else {
+            setProfilePicture(null);
+          }
+        }
 
         const profile = await fetchUserProfile(session.id);
         if (profile) {
@@ -203,7 +225,16 @@ export default function SettingsPage() {
     };
 
     void loadProfile();
-  }, [session, navigate, signIn]);
+  }, [session?.id]); // ✅ Only on user change — NOT on every session update
+
+  // ✅ FIX #4: Keep local state in sync when session.profilePicture changes externally
+  // (e.g., from another tab or component) — but only if we didn't just upload
+  useEffect(() => {
+    if (justUploadedPictureRef.current) return;
+    if (session?.profilePicture !== undefined) {
+      setProfilePicture(session.profilePicture ?? null);
+    }
+  }, [session?.profilePicture]);
 
   useEffect(() => {
     if (!isLoadingPrefs) setDraftPrefs(notificationPrefs);
@@ -250,11 +281,25 @@ export default function SettingsPage() {
       if (file.size > 5 * 1024 * 1024) { toast('Image size must be less than 5MB.', 'warning'); return; }
       if (!file.type.startsWith('image/')) { toast('Please upload a valid image file.', 'warning'); return; }
       const reader = new FileReader();
-      reader.onload = (event) => {
+      reader.onload = async (event) => {
         const imageUrl = event.target?.result as string;
+
+        // ✅ FIX #5: Set flag BEFORE updating so async fetch won't override
+        justUploadedPictureRef.current = true;
+
+        // Optimistic UI update
         setProfilePicture(imageUrl);
-        updateProfilePicture(imageUrl);
-        toast('Profile picture updated!', 'success');
+
+        try {
+          await updateProfilePicture(imageUrl);
+          toast('Profile picture updated!', 'success');
+        } catch (err) {
+          console.error('[Settings] Failed to update profile picture:', err);
+          toast('Failed to update profile picture. Please try again.', 'danger');
+          // Revert on failure
+          setProfilePicture(session.profilePicture ?? null);
+          justUploadedPictureRef.current = false;
+        }
       };
       reader.readAsDataURL(file);
     };
@@ -444,7 +489,12 @@ export default function SettingsPage() {
                       <div className="settings-photo">
                         <div className="settings-photo__avatar">
                           <div className="settings-photo__frame">
-                            {profilePicture ? <img src={profilePicture} alt={fullName} /> : <span className="settings-photo__fallback">{getInitials()}</span>}
+                            {/* ✅ FIX #6: Use key to force re-render on src change (avoids stale caching) */}
+                            {profilePicture ? (
+                              <img key={profilePicture} src={profilePicture} alt={fullName} />
+                            ) : (
+                              <span className="settings-photo__fallback">{getInitials()}</span>
+                            )}
                           </div>
                           <button type="button" className="settings-photo__badge" onClick={handleProfilePictureUpload} aria-label="Upload profile picture">
                             <Camera className="react-icon" aria-hidden="true" />

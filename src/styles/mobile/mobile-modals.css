@@ -1,0 +1,46 @@
+@media (max-width: 767px) {
+  /* ============================================================
+  11. MODALS → bottom sheets
+  ============================================================ */
+  .gcash-modal-backdrop,
+  .od-modal-backdrop,
+  .register-modal-backdrop {
+    align-items: flex-end !important;
+    padding: 0 !important;
+    background: rgba(0, 0, 0, 0.55) !important;
+  }
+  .gcash-modal,
+  .od-modal,
+  .register-modal {
+    max-width: 100% !important;
+    width: 100% !important;
+    max-height: 92vh !important;
+    border-radius: 24px 24px 0 0 !important;
+    padding: 24px 16px calc(24px + env(safe-area-inset-bottom)) !important;
+  }
+  /* Grab handle */
+  .gcash-modal::before,
+  .od-modal::before,
+  .register-modal::before {
+    content: '' !important;
+    position: absolute !important;
+    top: 8px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 40px !important;
+    height: 4px !important;
+    background: var(--theme-border-strong) !important;
+    border-radius: 999px !important;
+    opacity: 0.5 !important;
+  }
+  .gcash-modal__options { grid-template-columns: 1fr !important; }
+  .gcash-modal__btn,
+  .od-modal__footer .button {
+    min-height: 52px !important;
+    border-radius: 14px !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+  }
+  .gcash-modal__qr-frame { max-width: 100% !important; padding: 16px !important; }
+  .gcash-modal__qr-image { max-width: 100% !important; min-width: auto !important; }
+}

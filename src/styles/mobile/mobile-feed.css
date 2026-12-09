@@ -1,0 +1,128 @@
+@media (max-width: 767px) {
+  /* ============================================================
+  6. PRODUCTS FEED — directly after the hero
+  (the grid itself is .mobile-catalog-grid, see §8)
+  ============================================================ */
+  .m-feed__chips {
+    position: sticky;
+    top: calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px));
+    z-index: 90;
+    box-sizing: border-box;
+    display: flex;
+    gap: 8px;
+    height: var(--m-chips-h);
+    padding: 10px 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    background: var(--m-surface);
+    border-bottom: 1px solid var(--m-border);
+  }
+  .m-feed__chips::-webkit-scrollbar {
+    display: none;
+  }
+  /* While typing in search, un-stick the chips so they don't float over the hero. */
+  body:has(.m-topbar__input:focus) .m-feed__chips {
+    position: static !important;
+    top: auto !important;
+  }
+  .m-chip {
+    flex: none;
+    height: 44px;
+    min-width: 48px;
+    padding: 0 16px;
+    border: 1px solid var(--m-border);
+    border-radius: 999px;
+    background: var(--m-field);
+    /* !important: keeps the "All" chip label visible against global button colors */
+    color: var(--m-text) !important;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    scroll-snap-align: start;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    transition: transform 120ms var(--m-ease-out),
+                background-color 160ms var(--m-ease-out),
+                color 160ms var(--m-ease-out), border-color 160ms var(--m-ease-out);
+  }
+  .m-chip:active {
+    transform: scale(0.96);
+  }
+  .m-chip[aria-pressed='true'] {
+    background: var(--m-accent);
+    border-color: var(--m-accent);
+    color: var(--m-on-accent) !important;
+  }
+  .m-feed__search {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 8px 12px 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgb(0 0 0 / 0.05);
+    font-size: 13px;
+  }
+  .m-feed__search button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+  .m-feed__search svg {
+    width: 16px;
+    height: 16px;
+  }
+  .m-feed .m-feed__grid {
+    margin-top: 12px;
+    scroll-margin-top: calc(
+      var(--m-topbar-h) + var(--m-chips-h) + env(safe-area-inset-top, 0px) + 8px
+    );
+  }
+  .m-feed__sentinel {
+    height: 1px;
+  }
+  .m-feed__empty {
+    margin: 0;
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--m-muted);
+    font-size: 15px;
+  }
+  .m-feed__end {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 16px 0;
+    color: var(--m-muted);
+    font-size: 14px;
+  }
+  .m-feed__end p {
+    margin: 0;
+  }
+  .m-feed__end-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--m-accent);
+    font-weight: 600;
+    text-decoration: none;
+    touch-action: manipulation;
+  }
+  .m-feed__end-link svg {
+    width: 16px;
+    height: 16px;
+  }
+}

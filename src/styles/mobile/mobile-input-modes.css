@@ -1,0 +1,34 @@
+/* ============================================================
+TOUCH vs. MOUSE
+============================================================ */
+@media (hover: none) and (pointer: coarse) {
+  .auth-guideline:hover:not(.is-open),
+  .auth-submit:hover:not(:disabled),
+  .auth-brand:hover .auth-brand__logo,
+  .product-card:hover,
+  .cart-item:hover,
+  .home-card:hover,
+  .home-card:hover .home-card__image,
+  .mobile-product-card:active,
+  .hero-carousel .hero-carousel__frame:hover .hero-carousel__image,
+  .hero-carousel__viewport:hover {
+    transform: none !important;
+  }
+  .hero-carousel__btn:hover { transform: translateY(-50%) !important; }
+}
+/* Hover only for mouse/trackpad, never stuck on touch */
+@media (max-width: 767px) and (hover: hover) and (pointer: fine) {
+  .m-chip:hover:not([aria-pressed='true']) {
+    background: var(--m-surface);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-chip,
+  .m-topbar__search,
+  .m-topbar__cart,
+  .m-topbar__clear,
+  .mobile-bottom-nav__item,
+  .mobile-bottom-nav__icon-wrap {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,27 @@
+/* ============================================================
+LANDSCAPE PHONES
+============================================================ */
+@media (max-width: 900px) and (orientation: landscape) {
+  :root {
+    --m-nav-h: 60px;
+  }
+  .auth-experience__header { padding: 8px 14px !important; }
+  .auth-brand__logo { width: 28px !important; height: 28px !important; }
+  .auth-experience__content > * { padding: 16px 20px !important; }
+  .auth-marquee__viewport { height: 140px !important; }
+  .auth-marquee__card { width: 110px !important; height: 140px !important; }
+  .auth-submit {
+    padding: 12px 20px !important;
+    min-height: 44px !important;
+  }
+  .product-grid,
+  .arrivals-grid,
+  .favorites-grid,
+  .home-cards,
+  .mobile-catalog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .mobile-hero { min-height: 260px; padding: 20px 16px; }
+  .mobile-hero__title { font-size: 26px; }
+  .mobile-bottom-nav__item { font-size: 9px !important; }
+}

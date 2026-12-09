@@ -1,0 +1,141 @@
+@media (max-width: 767px) {
+  /* ============================================================
+  5. MOBILE HOME — wrapper + hero
+  ============================================================ */
+  /* clip (not hidden) so the sticky chips keep working */
+  .mobile-home {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--theme-bg-solid);
+    padding: 0 0 calc(var(--m-nav-h) + env(safe-area-inset-bottom, 0px) + 16px);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow-x: clip;
+  }
+  .m-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .mobile-hero {
+    position: relative;
+    margin: 0;
+    padding: 32px 20px 24px;
+    min-height: 320px;
+    overflow: hidden;
+    background: linear-gradient(
+      135deg,
+      var(--theme-bg-solid) 0%,
+      var(--theme-surface) 100%
+    );
+    /* so sticky chips never cover the hero when scrolling back up */
+    scroll-margin-top: calc(
+      var(--m-topbar-h) + var(--m-chips-h) + env(safe-area-inset-top, 0px) + 8px
+    );
+  }
+  .mobile-hero__bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('/campus.png'); /* /campus.png works in dev AND build */
+    background-size: cover;
+    background-position: center;
+    opacity: 0.15;
+    pointer-events: none;
+  }
+  .mobile-hero__content {
+    position: relative;
+    z-index: 1;
+  }
+  .mobile-hero__eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--theme-accent);
+    margin: 0 0 12px;
+  }
+  .mobile-hero__title {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--theme-text);
+    margin: 0 0 14px;
+  }
+  .mobile-hero__title em {
+    color: var(--theme-primary);
+    font-style: italic;
+  }
+  .mobile-hero__desc {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--theme-text-muted);
+    margin: 0 0 20px;
+    max-width: 320px;
+  }
+  .mobile-hero__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .mobile-hero__stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 6px;
+    border-radius: 12px;
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-border);
+    text-align: center;
+  }
+  .mobile-hero__stat .react-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--theme-primary);
+    margin-bottom: 2px;
+  }
+  .mobile-hero__stat strong {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--theme-text);
+  }
+  .mobile-hero__stat span {
+    font-size: 10px;
+    color: var(--theme-text-muted);
+  }
+  .mobile-hero__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 14px 20px;
+    border-radius: 14px;
+    background: linear-gradient(
+      135deg,
+      var(--theme-primary),
+      var(--theme-primary-hover)
+    );
+    color: var(--theme-on-primary);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 8px 20px -8px rgba(var(--theme-primary-rgb), 0.5);
+  }
+  .mobile-hero__cta .react-icon {
+    width: 18px;
+    height: 18px;
+  }
+}

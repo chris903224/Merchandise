@@ -1,0 +1,9 @@
+/* ============================================================
+DESKTOP LARGE — 1440px+
+============================================================ */
+@media (min-width: 1440px) {
+  .auth-experience { padding: 40px 80px 100px; }
+  .auth-experience__content > * { padding: 44px 40px; }
+  .auth-marquee__card img { height: 180px; }
+  .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

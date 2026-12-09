@@ -1,0 +1,651 @@
+/* ==========================================================================
+   MOBILE PROFILE / ME PAGE — COVER + THEME-AWARE
+   - Cover photo (user upload) or a generated theme-tinted fallback
+   - Cover always fades into --theme-bg-solid, so it never fights the cards
+   - Name / role / handle sit on the page background, not on the cover,
+     so text contrast is safe in all 10 themes
+   - Only text on the cover itself (buttons) is fixed white-on-glass
+========================================================================== */
+
+@media (max-width: 767px) {
+  .m-me {
+    --m-me-cover-h: 156px;
+    --m-me-avatar: 84px;
+    --m-me-ink: #fff;
+    --m-me-glass: rgba(0, 0, 0, 0.5);
+
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    min-height: 100dvh;
+    background: var(--theme-bg-solid);
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+
+  /* --- COVER --- */
+  .m-me__head {
+    position: relative;
+  }
+
+  .m-me__cover {
+    position: relative;
+    height: var(--m-me-cover-h);
+    overflow: hidden;
+    border-radius: 0 0 26px 26px;
+    background: var(--theme-surface-2);
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.55);
+  }
+
+  /* No photo yet: a clear, vivid theme-colored cover (not a dark void) */
+  .m-me__cover--auto {
+    background:
+      radial-gradient(
+        70% 120% at 100% 0%,
+        color-mix(in srgb, var(--theme-primary) 55%, #fff) 0%,
+        transparent 60%
+      ),
+      radial-gradient(
+        60% 90% at 0% 100%,
+        color-mix(in srgb, var(--theme-primary) 40%, #000) 0%,
+        transparent 70%
+      ),
+      linear-gradient(
+        150deg,
+        color-mix(in srgb, var(--theme-primary) 78%, #000),
+        color-mix(in srgb, var(--theme-primary) 46%, #000)
+      );
+  }
+
+  .m-me__cover-img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+  }
+
+  /* Light scrim only where the buttons sit; the rest of the cover stays clean */
+  .m-me__cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.38) 0%,
+      rgba(0, 0, 0, 0) 46%,
+      rgba(0, 0, 0, 0.12) 100%
+    );
+  }
+
+  /* --- COVER CONTROLS --- */
+  .m-me .m-me__icon-btn,
+  .m-me .m-me__cover-btn {
+    position: absolute;
+    top: 12px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--m-me-ink) !important;
+    background: var(--m-me-glass);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    text-decoration: none;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .m-me__icon-btn::after,
+  .m-me__cover-btn::after {
+    content: '';
+    position: absolute;
+    inset: -4px; /* 44px touch target */
+  }
+
+  .m-me .m-me__icon-btn {
+    right: 12px;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  /* The app has a global svg fill rule that turned the gear into a solid flower */
+  .m-me .m-me__icon-btn svg,
+  .m-me .m-me__cover-btn svg {
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 2;
+  }
+
+  .m-me .m-me__icon-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .m-me .m-me__cover-btn {
+    left: 12px;
+    gap: 7px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 14px 0 12px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .m-me .m-me__cover-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .m-me__icon-btn:active,
+  .m-me__cover-btn:active {
+    background: rgba(0, 0, 0, 0.62);
+  }
+
+  .m-me__cover-btn:disabled {
+    opacity: 0.6;
+  }
+
+  .m-me__icon-btn:focus-visible,
+  .m-me__cover-btn:focus-visible,
+  .m-me__avatar-btn:focus-visible {
+    outline: 2px solid var(--m-me-ink);
+    outline-offset: 2px;
+  }
+
+  .m-me__cover-error {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 2;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--m-me-glass);
+    color: var(--m-me-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  /* Upload state */
+  .m-me__cover-busy {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.5);
+    color: var(--m-me-ink);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .m-me__cover-busy svg {
+    width: 24px;
+    height: 24px;
+    animation: m-me-spin 0.9s linear infinite;
+  }
+
+  @keyframes m-me-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m-me__cover-busy svg {
+      animation: none;
+    }
+    .m-me__icon-btn,
+    .m-me__cover-btn {
+      transition: none;
+    }
+  }
+
+  /* --- IDENTITY (sits on the page background) --- */
+  .m-me__user {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 0 16px;
+    /* pull the avatar up so it straddles the cover edge */
+    margin-top: calc(var(--m-me-avatar) / -2.2);
+  }
+
+  .m-me__avatar {
+    position: relative;
+    flex: none;
+    width: var(--m-me-avatar);
+    height: var(--m-me-avatar);
+  }
+
+  .m-me__avatar-img {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 50%;
+    /* page-colored ring cuts the avatar cleanly out of the cover */
+    border: 4px solid var(--theme-bg-solid);
+    background: var(--theme-surface-2);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--theme-primary) 45%, transparent),
+      0 8px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .m-me__avatar-img > * {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .m-me__avatar-img img {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none;
+    object-fit: cover;
+  }
+
+  .m-me .m-me__avatar-btn {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    min-height: 30px !important;
+    padding: 0;
+    border: 2px solid var(--theme-bg-solid);
+    border-radius: 50%;
+    background: var(--theme-surface-raised);
+    color: var(--theme-text);
+    line-height: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    transition: opacity 0.15s ease;
+  }
+
+  .m-me__avatar-btn:active {
+    opacity: 0.8;
+  }
+
+  .m-me__avatar-btn:disabled {
+    opacity: 0.6;
+  }
+
+  .m-me__avatar-btn svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 2.25;
+  }
+
+  /* Text starts below the cover edge, so it is always on the page bg */
+  .m-me__who {
+    min-width: 0;
+    flex: 1;
+    padding-top: calc(var(--m-me-avatar) / 2.2 + 10px);
+  }
+
+  .m-me__who h1 {
+    margin: 0;
+    overflow: hidden;
+    color: var(--theme-text);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .m-me__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .m-me__role {
+    padding: 3px 10px;
+    border: 1px solid color-mix(in srgb, var(--theme-primary) 50%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--theme-primary) 16%, transparent);
+    color: var(--theme-text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .m-me__handle {
+    color: var(--theme-text-muted);
+    font-size: 13px;
+  }
+
+  .m-me__org {
+    margin: 4px 0 0;
+    color: var(--theme-text-muted);
+    font-size: 13px;
+  }
+
+  /* --- ACTIONS UNDER IDENTITY --- */
+  .m-me__cta-row {
+    display: flex;
+    gap: 10px;
+    padding: 16px 16px 4px;
+  }
+
+  .m-me .m-me__cta {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 16px;
+    border-radius: 14px;
+    background: var(--theme-primary);
+    color: var(--theme-on-primary);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--theme-primary) 75%, transparent);
+    transition: opacity 0.15s ease;
+  }
+
+  .m-me .m-me__cta svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2;
+  }
+
+  .m-me .m-me__cta:active {
+    opacity: 0.85;
+  }
+
+  .m-me .m-me__cta:focus-visible {
+    outline: 2px solid var(--theme-primary);
+    outline-offset: 2px;
+  }
+
+  .m-me .m-me__cta--ghost {
+    flex: none;
+    background: transparent;
+    color: var(--theme-text);
+    border: 1px solid var(--theme-border);
+    box-shadow: none;
+  }
+
+  .m-me .m-me__cta--ghost svg {
+    color: var(--theme-primary);
+  }
+
+  /* --- ACCOUNT SETUP STRIP --- */
+  .m-me .m-me__strength {
+    padding: 14px;
+  }
+
+  .m-me__strength-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .m-me__strength-top h2 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 14px;
+    color: var(--theme-text);
+  }
+
+  .m-me__strength-top h2 svg {
+    width: 18px;
+    height: 18px;
+    color: var(--theme-primary);
+  }
+
+  .m-me__strength-top strong {
+    color: var(--theme-text);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .m-me__bar {
+    height: 8px;
+    margin-top: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--theme-text) 14%, transparent);
+  }
+
+  .m-me__bar i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(
+      90deg,
+      var(--theme-primary),
+      color-mix(in srgb, var(--theme-primary) 55%, #fff)
+    );
+    transform-origin: left center;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .m-me .m-me__strength p {
+    margin: 10px 0 0;
+    color: var(--theme-text-muted);
+    font-size: 13px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m-me__bar i {
+      transition: none;
+    }
+  }
+
+  /* --- CARDS & LISTS --- */
+  .m-me__card {
+    margin: 0 12px;
+    padding: 4px 14px 12px;
+    border-radius: 12px;
+    background: var(--theme-surface-raised);
+    border: 1px solid var(--theme-border);
+  }
+
+  .m-me__card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0 8px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .m-me__card-head h2 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 15px;
+    color: var(--theme-text);
+  }
+
+  .m-me__card-head h2 svg {
+    width: 18px;
+    height: 18px;
+    color: var(--theme-primary);
+  }
+
+  .m-me__card-head > span {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    color: var(--theme-text-muted);
+  }
+
+  .m-me__orders {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .m-me .m-me__order {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 8px 0;
+    color: var(--theme-text);
+    font-size: 12px;
+    text-decoration: none;
+  }
+
+  .m-me__order-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+  }
+
+  .m-me__order-icon svg {
+    width: 28px;
+    height: 28px;
+    stroke-width: 1.5;
+    color: var(--theme-text-muted);
+  }
+
+  .m-me__order-icon b {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    min-width: 18px;
+    border-radius: 9px;
+    background: var(--theme-primary);
+    color: var(--theme-on-primary);
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+    border: 2px solid var(--theme-surface-raised);
+  }
+
+  .m-me__list {
+    padding: 0 14px;
+    overflow: hidden;
+  }
+
+  .m-me .m-me__list a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--theme-border);
+    color: var(--theme-text);
+    font-size: 14px;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+
+  /* Tint spans the full card width without moving the row */
+  .m-me .m-me__list a:active {
+    background: color-mix(in srgb, var(--theme-primary) 14%, transparent);
+    box-shadow: -14px 0 0 color-mix(in srgb, var(--theme-primary) 14%, transparent),
+      14px 0 0 color-mix(in srgb, var(--theme-primary) 14%, transparent);
+  }
+
+  .m-me .m-me__list a:last-child {
+    border-bottom: 0;
+  }
+
+  .m-me__list a svg:first-child {
+    width: 20px;
+    height: 20px;
+    color: var(--theme-primary);
+  }
+
+  .m-me__list a span {
+    flex: 1;
+  }
+
+  .m-me__list a svg:last-child {
+    width: 18px;
+    height: 18px;
+    color: var(--theme-text-muted);
+    opacity: 0.6;
+  }
+
+  .m-me .m-me__status {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0 0 4px;
+    list-style: none;
+    font-size: 13px;
+    color: var(--theme-text-muted);
+  }
+
+  .m-me .m-me__status li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .m-me .m-me__status li svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+
+  .m-me__status .is-met {
+    color: var(--theme-success);
+  }
+
+  .m-me__details {
+    margin: 0;
+  }
+
+  .m-me__details div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--theme-border);
+    font-size: 13px;
+  }
+
+  .m-me__details div:last-child {
+    border-bottom: 0;
+  }
+
+  .m-me__details dt {
+    color: var(--theme-text-muted);
+  }
+
+  .m-me__details dd {
+    margin: 0;
+    max-width: 60%;
+    text-align: right;
+    word-break: break-word;
+    color: var(--theme-text);
+  }
+}
